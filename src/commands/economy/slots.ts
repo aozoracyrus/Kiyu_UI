@@ -4,7 +4,7 @@ import { AttachmentBuilder, SlashCommandBuilder } from 'discord.js';
 import { getConfig } from '../../db/repositories/guildConfigRepo.js';
 import { getBalance } from '../../db/repositories/economyRepo.js';
 import { playSlots } from '../../services/gambling/gamblingService.js';
-import { spinFrames, symbolWindow } from '../../services/gambling/slots/animation.js';
+import { spinFrames } from '../../services/gambling/slots/animation.js';
 import { parseBet } from '../../services/gambling/bets.js';
 import { slotsCard, slotsSpinCard } from '../../ui/cards.js';
 import { displayNameOf, gid, localeOf } from '../../core/cmdHelpers.js';
@@ -49,7 +49,6 @@ export default {
       await interaction.editReply({
         ...slotsSpinCard({
           locale,
-          window: symbolWindow(frames[0]!),
           bet,
           displayName,
           frame: 0,
@@ -63,12 +62,12 @@ export default {
     }
 
     await interaction.editReply(
-      slotsSpinCard({ locale, window: symbolWindow(frames[0]!), bet, displayName, frame: 0 }),
+      slotsSpinCard({ locale, reels: frames[0]!, bet, displayName, frame: 0 }),
     );
     for (let i = 1; i < frames.length; i++) {
       await sleep(SPIN_DELAYS_MS[i - 1] ?? 400);
       await interaction.editReply(
-        slotsSpinCard({ locale, window: symbolWindow(frames[i]!), bet, displayName, frame: i }),
+        slotsSpinCard({ locale, reels: frames[i]!, bet, displayName, frame: i }),
       );
     }
 

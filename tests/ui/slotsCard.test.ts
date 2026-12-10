@@ -1,13 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { symbolWindow } from '../../src/services/gambling/slots/animation.js';
 import { slotsSpinCard } from '../../src/ui/cards.js';
 
 describe('slot spin card', () => {
   it('embeds the reel gif through an attachment reference', () => {
     const payload = slotsSpinCard({
       locale: 'vi',
-      window: symbolWindow(['cherry', 'seven', 'gem']),
       bet: 10,
       displayName: 'Kiyu',
       frame: 0,

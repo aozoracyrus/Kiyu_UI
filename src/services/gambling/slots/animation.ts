@@ -19,19 +19,6 @@ function advance(frame: SlotSymbolId[], steps: number): SlotSymbolId[] {
   });
 }
 
-/** Three visible rows per reel, so edits read as vertical motion. */
-export function symbolWindow(reels: readonly SlotSymbolId[]): SlotSymbolId[][] {
-  const total = SLOT_SYMBOLS.length;
-  const rows: SlotSymbolId[][] = [[], [], []];
-  for (const id of reels) {
-    const index = SLOT_SYMBOLS.findIndex((symbol) => symbol.id === id);
-    rows[0]!.push(SLOT_SYMBOLS[(index - 1 + total) % total]!.id);
-    rows[1]!.push(id);
-    rows[2]!.push(SLOT_SYMBOLS[(index + 1) % total]!.id);
-  }
-  return rows;
-}
-
 /** Cosmetic reel frames; the real outcome is already fixed by playSlots. */
 export function spinFrames(
   result: readonly SlotSymbolId[],

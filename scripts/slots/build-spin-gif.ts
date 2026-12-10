@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { SLOT_SYMBOLS } from '../../src/services/gambling/slots/constants.js';
 
@@ -23,14 +23,14 @@ const gifenc = require('gifenc') as {
   applyPalette: (rgba: Uint8Array, palette: number[][], format: string) => Uint8Array;
 };
 
-const CELL = 56;
-const GAP = 6;
-const COLUMNS = 3;
-const WIDTH = CELL * COLUMNS + GAP * (COLUMNS - 1);
-const HEIGHT = CELL * 3;
+const CELL = 96;
+const PAD = 4;
+const WIDTH = CELL + PAD * 2;
+const HEIGHT = CELL * 3 + PAD * 2;
 const STEP = CELL / 2;
 const FRAMES = (CELL * SLOT_SYMBOLS.length) / STEP;
-const DELAY_MS = 55;
+const DELAY_MS = 50;
+const BLUR_TAPS = [-6, -2, 2, 6];
 const BG = [30, 31, 34] as const;
 const LINE = [241, 196, 15] as const;
 const BORDER = [58, 61, 67] as const;
@@ -62,49 +62,58 @@ function resize(src: PNG, size: number): Uint8ClampedArray {
   return out;
 }
 
-function put(rgba: Uint8Array, width: number, x: number, y: number, color: readonly number[], alpha = 255): void {
-  const i = (y * width + x) * 4;
+function put(rgba: Uint8Array, x: number, y: number, color: readonly number[]): void {
+  const i = (y * WIDTH + x) * 4;
   rgba[i] = color[0]!;
   rgba[i + 1] = color[1]!;
   rgba[i + 2] = color[2]!;
-  rgba[i + 3] = alpha;
+  rgba[i + 3] = 255;
 }
 
-function fill(rgba: Uint8Array, width: number, height: number, color: readonly number[]): void {
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) put(rgba, width, x, y, color);
+function fill(rgba: Uint8Array, color: readonly number[]): void {
+  for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) put(rgba, x, y, color);
 }
 
 function compose(symbols: Uint8ClampedArray[], offset: number): Uint8Array {
   const rgba = new Uint8Array(WIDTH * HEIGHT * 4);
-  fill(rgba, WIDTH, HEIGHT, BG);
+  fill(rgba, BG);
 
-  for (let column = 0; column < COLUMNS; column++) {
-    const left = column * (CELL + GAP);
-    const phase = column * CELL * 3;
-    for (let y = 0; y < HEIGHT; y++) {
-      const stripY = (offset + phase + y) % (CELL * symbols.length);
-      const cell = Math.floor(stripY / CELL);
-      const cellY = stripY % CELL;
-      const symbol = symbols[cell]!;
-      for (let x = 0; x < CELL; x++) {
-        const s = (cellY * CELL + x) * 4;
-        const a = symbol[s + 3]!;
-        if (a < 128) continue;
-        put(rgba, WIDTH, left + x, y, [symbol[s]!, symbol[s + 1]!, symbol[s + 2]!]);
+  for (let y = PAD; y < PAD + CELL * 3; y++) {
+    for (let x = 0; x < CELL; x++) {
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      for (const tap of BLUR_TAPS) {
+        const stripY = (offset + (y - PAD) + tap + CELL * symbols.length) % (CELL * symbols.length);
+        const symbol = symbols[Math.floor(stripY / CELL)]!;
+        const s = ((stripY % CELL) * CELL + x) * 4;
+        if (symbol[s + 3]! < 128) {
+          r += BG[0];
+          g += BG[1];
+          b += BG[2];
+        } else {
+          r += symbol[s]!;
+          g += symbol[s + 1]!;
+          b += symbol[s + 2]!;
+        }
       }
+      const taps = BLUR_TAPS.length;
+      put(rgba, PAD + x, y, [Math.round(r / taps), Math.round(g / taps), Math.round(b / taps)]);
     }
   }
 
   for (let x = 0; x < WIDTH; x++) {
-    for (const y of [CELL - 1, CELL, CELL * 2 - 1, CELL * 2]) put(rgba, WIDTH, x, y, LINE);
+    for (const y of [PAD + CELL - 1, PAD + CELL, PAD + CELL * 2 - 1, PAD + CELL * 2]) {
+      put(rgba, x, y, LINE);
+    }
   }
   for (let x = 0; x < WIDTH; x++) {
-    put(rgba, WIDTH, x, 0, BORDER);
-    put(rgba, WIDTH, x, HEIGHT - 1, BORDER);
+    put(rgba, x, 0, BORDER);
+    put(rgba, x, HEIGHT - 1, BORDER);
   }
   for (let y = 0; y < HEIGHT; y++) {
-    put(rgba, WIDTH, 0, y, BORDER);
-    put(rgba, WIDTH, WIDTH - 1, y, BORDER);
+    put(rgba, 0, y, BORDER);
+    put(rgba, WIDTH - 1, y, BORDER);
   }
 
   return rgba;

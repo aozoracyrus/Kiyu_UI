@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spinFrames, symbolWindow } from '../../src/services/gambling/slots/animation.js';
+import { spinFrames } from '../../src/services/gambling/slots/animation.js';
 import { SLOT_SYMBOLS, type SlotSymbolId } from '../../src/services/gambling/slots/constants.js';
 
 const VALID = new Set(SLOT_SYMBOLS.map((symbol) => symbol.id));
@@ -32,14 +32,6 @@ describe('slot spin frames', () => {
   it('keeps consecutive frames distinct so the reel visibly moves', () => {
     const frames = spinFrames(['bell', 'star', 'gem'], { rng: seeded([0.1, 0.2, 0.3]) });
     for (let i = 1; i < frames.length; i++) expect(frames[i]).not.toEqual(frames[i - 1]);
-  });
-
-  it('wraps a frame in a three-row window with the frame on the payline', () => {
-    const reels: SlotSymbolId[] = ['cherry', 'seven', 'gem'];
-    const rows = symbolWindow(reels);
-    expect(rows).toHaveLength(3);
-    expect(rows[1]).toEqual(reels);
-    for (const row of rows) for (const id of row) expect(VALID.has(id)).toBe(true);
   });
 
   it('honours a custom frame count', () => {
