@@ -132,6 +132,7 @@
   "gambling.error.bet.min": "Cược tối thiểu là {min}.",
   "gambling.error.insufficient": "Bạn không đủ kcoin.",
   "gambling.lose": "Thua",
+  "gambling.slots.spinning": "Đang quay",
   "gambling.slots.title": "Máy đánh bạc",
   "gambling.win": "Thắng",
   "help.footer": "Dùng /config để tuỳ chỉnh.",

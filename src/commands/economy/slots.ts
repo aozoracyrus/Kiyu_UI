@@ -2,10 +2,14 @@ import { SlashCommandBuilder } from 'discord.js';
 import { getConfig } from '../../db/repositories/guildConfigRepo.js';
 import { getBalance } from '../../db/repositories/economyRepo.js';
 import { playSlots } from '../../services/gambling/gamblingService.js';
+import { spinFrames, symbolWindow } from '../../services/gambling/slots/animation.js';
 import { parseBet } from '../../services/gambling/bets.js';
-import { slotsCard } from '../../ui/cards.js';
+import { slotsCard, slotsSpinCard } from '../../ui/cards.js';
 import { displayNameOf, gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
+
+const SPIN_DELAYS_MS = [650, 500, 400];
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default {
   data: new SlashCommandBuilder()
@@ -25,8 +29,20 @@ export default {
     const bet = parseBet(interaction.options.getString('bet', true), balance, config.economy);
 
     const { result, balance: after } = await playSlots(guildId, interaction.user.id, bet);
+    const displayName = displayNameOf(interaction);
+    const frames = spinFrames(result.reels);
+
     await interaction.editReply(
-      slotsCard({ locale, result, bet, balance: after, displayName: displayNameOf(interaction) }),
+      slotsSpinCard({ locale, window: symbolWindow(frames[0]!), bet, displayName, frame: 0 }),
     );
+    for (let i = 1; i < frames.length; i++) {
+      await sleep(SPIN_DELAYS_MS[i - 1] ?? 400);
+      await interaction.editReply(
+        slotsSpinCard({ locale, window: symbolWindow(frames[i]!), bet, displayName, frame: i }),
+      );
+    }
+
+    await sleep(SPIN_DELAYS_MS[frames.length - 1] ?? 400);
+    await interaction.editReply(slotsCard({ locale, result, bet, balance: after, displayName }));
   },
 } satisfies Command;

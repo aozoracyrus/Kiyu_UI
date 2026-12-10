@@ -35,10 +35,14 @@ Runtime needs `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `MONGODB_URI`; AI also needs
 - Config shape lives in `src/config/defaults.ts` (`GuildConfigShape`). Use exact field names:
   `leveling.cooldownSeconds`, `leveling.minMessageChars`, `leveling.roleMultipliers`,
   `leveling.ignoredChannelIds`, `leveling.ignoredRoleIds`.
-- Emoji pipeline: artwork is generated procedurally (`scripts/emoji/render.ts`), written to
+- Emoji pipeline: artwork is generated procedurally (`scripts/emoji/render.ts`) except the eight slot
+  symbols, which are vendored Twemoji PNGs (CC-BY 4.0, `assets/emojis/vendor/twemoji/`) referenced by
+  `EmojiAssetSpec.file`; the sync script copies those bytes instead of rendering. Artwork is written to
   `assets/emojis/generated/*.png`, catalogued in `assets/emojis/manifest.json`, uploaded as
   application emojis, and persisted to Mongo + `assets/emojis/generated.json` (read at boot by
   `src/core/emojiBoot.ts`). `emo()` always falls back to unicode.
+- Slot suspense: `/slots` resolves the outcome first, then edits the message through three cosmetic
+  frames (`spinFrames`/`symbolWindow`) before revealing the real result, so animation never affects RNG.
 - Metrics: `src/core/metrics.ts` counts commands/AI replies per UTC day for `/stats`.
 
 ## Conventions / gotchas

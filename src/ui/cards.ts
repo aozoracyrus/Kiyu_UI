@@ -14,7 +14,8 @@ import { cardEmojiName, type CardRank } from './deck.js';
 import { Colors } from './theme.js';
 import { sanitizeUserText, truncate } from './sanitize.js';
 import type { SlotResult } from '../services/gambling/slots/engine.js';
-import { SYMBOL_BY_ID } from '../services/gambling/slots/constants.js';
+import { SYMBOL_BY_ID, type SlotSymbolId } from '../services/gambling/slots/constants.js';
+import { symbolWindow } from '../services/gambling/slots/animation.js';
 import type { CoinflipResult } from '../services/gambling/coinflip.js';
 import type { BjGame } from '../services/gambling/blackjack/store.js';
 import { handValue, isBlackjack, type Card as BjCard, type Settlement } from '../services/gambling/blackjack/engine.js';
@@ -146,6 +147,35 @@ export function levelLeaderboardCard(input: {
   });
 }
 
+function slotReels(reels: SlotSymbolId[]): string {
+  return reels.map((id) => emo(SYMBOL_BY_ID[id].emoji)).join(' │ ');
+}
+
+function slotWindow(rows: SlotSymbolId[][]): string {
+  const [top = [], middle = [], bottom = []] = rows;
+  return [slotReels(top), `**${slotReels(middle)}**`, slotReels(bottom)].join('\n');
+}
+
+export function slotsSpinCard(input: {
+  locale: Locale;
+  window: SlotSymbolId[][];
+  bet: number;
+  displayName: string;
+  frame: number;
+}): CardPayload {
+  const { locale } = input;
+  const lines = [
+    `${emo('slot_machine')}\n${slotWindow(input.window)}`,
+    kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
+    `${t(locale, 'gambling.slots.spinning')}${'.'.repeat((input.frame % 3) + 1)}`,
+  ];
+  return card({
+    title: `${emo('slot_machine')} ${t(locale, 'gambling.slots.title')} — ${sanitizeUserText(input.displayName, 40)}`,
+    color: Colors.economy,
+    lines,
+  });
+}
+
 export function slotsCard(input: {
   locale: Locale;
   result: SlotResult;
@@ -154,10 +184,9 @@ export function slotsCard(input: {
   displayName: string;
 }): CardPayload {
   const { locale, result } = input;
-  const reels = result.reels.map((id) => emo(SYMBOL_BY_ID[id].emoji)).join(' │ ');
   const won = result.payout > 0;
   const lines = [
-    `${emo('slot_machine')} ${reels}`,
+    `${emo('slot_machine')}\n${slotWindow(symbolWindow(result.reels))}`,
     kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
     kv(
       won ? t(locale, 'gambling.win') : t(locale, 'gambling.lose'),

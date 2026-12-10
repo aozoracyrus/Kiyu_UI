@@ -132,6 +132,7 @@
   "gambling.error.bet.min": "Minimum bet is {min}.",
   "gambling.error.insufficient": "Not enough kcoin.",
   "gambling.lose": "Lost",
+  "gambling.slots.spinning": "Spinning",
   "gambling.slots.title": "Slot machine",
   "gambling.win": "Won",
   "help.footer": "Use /config to customise.",
