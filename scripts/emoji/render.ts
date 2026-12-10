@@ -156,8 +156,6 @@ function suitPip(suit: string): Predicate {
 export interface ShapeArt {
   fg: Predicate;
   accent?: Predicate;
-  /** Overrides the default rounded tile; return false for transparent pixels. */
-  tile?: Predicate;
 }
 
 export function shapeArt(shape: string): ShapeArt {
@@ -412,7 +410,7 @@ export function shapeArt(shape: string): ShapeArt {
       if (shape.startsWith('card:')) {
         const [, suit = 'spade', rank = 'A'] = shape.split(':');
         const face = roundedBox(0.42, 0.58, 0.1);
-        return { tile: face, fg: face, accent: union(rankMark(rank), suitPip(suit)) };
+        return { fg: face, accent: union(rankMark(rank), suitPip(suit)) };
       }
       return { fg: roundedBox(0.46, 0.46, 0.12) };
     }
@@ -423,15 +421,10 @@ function clamp255(n: number): number {
   return Math.max(0, Math.min(255, Math.round(n)));
 }
 
-function mix(a: RGB, b: RGB, t: number): RGB {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-}
-
 export function renderEmojiPng(spec: EmojiSpec, size = 128): Buffer {
   const art = shapeArt(spec.shape);
   const out = Buffer.alloc(size * size * 4);
   const ss = 3;
-  const tile = art.tile ?? roundedBox(0.94, 0.94, 0.26);
 
   for (let py = 0; py < size; py++) {
     for (let px = 0; px < size; px++) {
@@ -444,22 +437,17 @@ export function renderEmojiPng(spec: EmojiSpec, size = 128): Buffer {
         for (let sx = 0; sx < ss; sx++) {
           const x = ((px + (sx + 0.5) / ss) / size) * 2 - 1;
           const y = ((py + (sy + 0.5) / ss) / size) * 2 - 1;
-          if (!tile(x, y)) continue;
-          covered += 1;
 
           if (art.accent?.(x, y)) {
             r += spec.accent[0];
             g += spec.accent[1];
             b += spec.accent[2];
+            covered += 1;
           } else if (art.fg(x, y)) {
             r += spec.fg[0];
             g += spec.fg[1];
             b += spec.fg[2];
-          } else {
-            const bg = mix(spec.bg[0], spec.bg[1], (y + 1) / 2);
-            r += bg[0];
-            g += bg[1];
-            b += bg[2];
+            covered += 1;
           }
         }
       }
