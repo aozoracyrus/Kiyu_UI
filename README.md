@@ -58,7 +58,9 @@ scripts/
   deploy-commands.ts    register slash commands
   sync-emojis.ts        render + upload application emojis
   emoji/                renderer and asset manifest
+  slots/                builds the animated spin reel GIF
 assets/emojis/          generated PNGs + manifest.json + generated.json
+assets/slots/           spin.gif used by /slots
 tests/                  unit + scope-gate tests
 ```
 
@@ -132,6 +134,7 @@ npm run emojis:sync -- --dry-run   # render PNGs + manifest, no upload
 npm run emojis:list                # print the manifest (and registered app emojis if a token is set)
 npm run emojis:sync                # upload missing emojis, persist IDs, write generated.json
 npm run emojis:sync -- --force     # delete + re-upload every emoji
+npm run slots:gif                  # rebuild assets/slots/spin.gif from the slot emojis
 ```
 
 Artwork is generated procedurally (`scripts/emoji/render.ts`) as 128×128 PNGs, except the eight slot

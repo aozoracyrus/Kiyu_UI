@@ -41,8 +41,10 @@ Runtime needs `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `MONGODB_URI`; AI also needs
   `assets/emojis/generated/*.png`, catalogued in `assets/emojis/manifest.json`, uploaded as
   application emojis, and persisted to Mongo + `assets/emojis/generated.json` (read at boot by
   `src/core/emojiBoot.ts`). `emo()` always falls back to unicode.
-- Slot suspense: `/slots` resolves the outcome first, then edits the message through three cosmetic
-  frames (`spinFrames`/`symbolWindow`) before revealing the real result, so animation never affects RNG.
+- Slot suspense: `/slots` resolves the outcome first, then shows a looping reel GIF
+  (`assets/slots/spin.gif`, rebuilt with `npm run slots:gif`) and edits in the real result, so the
+  animation never affects RNG. If the GIF is missing it falls back to three cosmetic frame edits
+  (`spinFrames`/`symbolWindow`).
 - Metrics: `src/core/metrics.ts` counts commands/AI replies per UTC day for `/stats`.
 
 ## Conventions / gotchas

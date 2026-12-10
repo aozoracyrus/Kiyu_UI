@@ -2,6 +2,7 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  MediaGalleryBuilder,
   SectionBuilder,
   StringSelectMenuBuilder,
   ThumbnailBuilder,
@@ -162,6 +163,7 @@ export function slotsSpinCard(input: {
   bet: number;
   displayName: string;
   frame: number;
+  gifUrl?: string;
 }): CardPayload {
   const { locale } = input;
   const lines = [
@@ -173,6 +175,13 @@ export function slotsSpinCard(input: {
     title: `${emo('slot_machine')} ${t(locale, 'gambling.slots.title')} — ${sanitizeUserText(input.displayName, 40)}`,
     color: Colors.economy,
     lines,
+    ...(input.gifUrl
+      ? {
+          extra: [
+            new MediaGalleryBuilder().addItems((item) => item.setURL(input.gifUrl!)),
+          ],
+        }
+      : {}),
   });
 }
 

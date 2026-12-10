@@ -17,7 +17,8 @@
     "test:rtp": "vitest run tests/gambling/rtp.test.ts",
     "deploy:commands": "tsx scripts/deploy-commands.ts",
     "emojis:sync": "tsx scripts/sync-emojis.ts",
-    "emojis:list": "tsx scripts/sync-emojis.ts --list"
+    "emojis:list": "tsx scripts/sync-emojis.ts --list",
+    "slots:gif": "tsx scripts/slots/build-spin-gif.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",
@@ -30,8 +31,11 @@
   "devDependencies": {
     "@eslint/js": "^9.18.0",
     "@types/node": "^22.10.6",
+    "@types/pngjs": "^6.0.5",
     "eslint": "^9.18.0",
+    "gifenc": "^1.0.3",
     "pino-pretty": "^13.0.0",
+    "pngjs": "^7.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.20.0",
