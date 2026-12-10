@@ -1,0 +1,76 @@
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GatewayIntentBits, Options, Partials } from 'discord.js';
+import { assertRuntimeEnv, env } from './config/env.js';
+import { KiyuClient } from './client.js';
+import { connectDb, disconnectDb } from './db/connection.js';
+import { loadCommands, loadEvents } from './core/loader.js';
+import { logger } from './core/logger.js';
+import { sweepPendingBets } from './db/repositories/pendingBetRepo.js';
+import { payStore } from './services/economy/payConfirm.js';
+import { blackjackStore } from './services/gambling/blackjack/store.js';
+
+const root = dirname(fileURLToPath(import.meta.url));
+const HOUSEKEEPING_MS = 60_000;
+
+async function main(): Promise<void> {
+  assertRuntimeEnv();
+  await connectDb();
+
+  const refunded = await sweepPendingBets();
+  if (refunded > 0) logger.warn({ refunded }, 'refunded abandoned pending bets');
+
+  const client = new KiyuClient({
+    intents: [
+      GatewayIntentBits.Guilds,
+      GatewayIntentBits.GuildMembers,
+      GatewayIntentBits.GuildMessages,
+      GatewayIntentBits.MessageContent,
+    ],
+    partials: [Partials.Channel],
+    allowedMentions: { parse: [], repliedUser: false },
+    makeCache: Options.cacheWithLimits({
+      MessageManager: 10,
+      GuildMemberManager: 100,
+      PresenceManager: 0,
+      ReactionManager: 0,
+      GuildStickerManager: 0,
+      GuildInviteManager: 0,
+      ThreadMemberManager: 0,
+    }),
+  });
+
+  for (const command of await loadCommands(join(root, 'commands'))) {
+    client.commands.set(command.data.name, command);
+  }
+  await loadEvents(join(root, 'events'), client);
+  logger.info({ commands: client.commands.size, model: env.GEMINI_MODEL }, 'modules loaded');
+
+  const housekeeping = setInterval(() => {
+    client.cooldowns.prune();
+    payStore.prune();
+    blackjackStore.prune();
+  }, HOUSEKEEPING_MS);
+  housekeeping.unref();
+
+  let shuttingDown = false;
+  const shutdown = async (signal: string): Promise<void> => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    logger.info({ signal }, 'shutting down');
+    clearInterval(housekeeping);
+    await client.destroy();
+    await disconnectDb();
+    process.exit(0);
+  };
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
+  process.on('unhandledRejection', (reason) => logger.error({ err: reason }, 'unhandled rejection'));
+
+  await client.login(env.DISCORD_TOKEN);
+}
+
+main().catch((err: unknown) => {
+  logger.fatal({ err }, 'startup failed');
+  process.exit(1);
+});

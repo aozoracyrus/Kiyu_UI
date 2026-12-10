@@ -1,0 +1,51 @@
+import { PermissionFlagsBits, SlashCommandBuilder, type TextChannel } from 'discord.js';
+import { createCase } from '../../db/repositories/modCaseRepo.js';
+import { getConfig } from '../../db/repositories/guildConfigRepo.js';
+import { card } from '../../ui/cv2.js';
+import { emo } from '../../ui/emoji.js';
+import { Colors } from '../../ui/theme.js';
+import { t } from '../../core/i18n.js';
+import { guildOf } from '../../core/cmdHelpers.js';
+import { UserError } from '../../types/errors.js';
+import type { Command } from '../../types/index.js';
+
+export function lockTarget(interaction: Parameters<Command['execute']>[0]): TextChannel {
+  const channel = interaction.channel;
+  if (!channel || !channel.isTextBased() || channel.isDMBased() || channel.isThread()) {
+    throw new UserError('mod.error.notTextChannel');
+  }
+  return channel as TextChannel;
+}
+
+export default {
+  data: new SlashCommandBuilder()
+    .setName('lock')
+    .setDescription('Lock the current channel')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
+    .addStringOption((o) => o.setName('reason').setDescription('Reason')),
+  async execute(interaction) {
+    await interaction.deferReply();
+    const guild = guildOf(interaction);
+    const config = await getConfig(guild.id);
+    const channel = lockTarget(interaction);
+    const reason = interaction.options.getString('reason') ?? '';
+
+    await channel.permissionOverwrites.edit(guild.roles.everyone, { SendMessages: false });
+    const modCase = await createCase({
+      guildId: guild.id,
+      type: 'lock',
+      targetId: null,
+      moderatorId: interaction.user.id,
+      reason,
+      extra: { channelId: channel.id },
+    });
+
+    await interaction.editReply(
+      card({
+        title: `${emo('lock')} ${t(config.locale, 'mod.lock.title')}`,
+        color: Colors.mod,
+        lines: [t(config.locale, 'mod.lock.body', { channel: `<#${channel.id}>`, caseId: modCase.caseId })],
+      }),
+    );
+  },
+} satisfies Command;

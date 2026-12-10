@@ -1,0 +1,55 @@
+# AGENTS.md — repository memory
+
+Kiyu UI: Discord bot (TypeScript, discord.js v14 Components V2, Mongoose, Gemini). Spec lives in
+`text.txt`; `RESEARCH.md`, `PLAN.md`, `README.md` are deliverables.
+
+## Commands
+
+```bash
+npm install
+npx tsc --noEmit                 # typecheck (must stay at 0 errors)
+npx eslint .                     # lint (must stay at 0 problems)
+npx vitest run                   # 59 tests
+npx tsc -p tsconfig.json         # build → dist/src/index.js (rootDir is ".")
+npx tsx scripts/sync-emojis.ts --dry-run
+npx tsx scripts/sync-emojis.ts --force   # uploads app emojis, needs token + Mongo
+npx tsx scripts/deploy-commands.ts
+```
+
+Runtime needs `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `MONGODB_URI`; AI also needs `GEMINI_API_KEY`.
+`assertRuntimeEnv()` fails fast with a readable message.
+
+## Architecture notes
+
+- `src/index.ts` → env guard → Mongo → load commands/events → login. Command/event modules are loaded
+  by path from `dirname(import.meta.url)`, so compiled output must keep the same relative layout
+  (`dist/src/commands`, `dist/src/events`).
+- `src/client.ts` (`KiyuClient`) carries `commands`, `cooldowns`, `dedupe`.
+- Every command module default-exports `{ data: SlashCommandBuilder, cooldownSeconds?, execute }` and
+  ends with `satisfies Command`. The scope test parses `new SlashCommandBuilder().setName('…')`.
+- All UI goes through `src/ui/cv2.ts`. `CardPayload.flags` is `MessageFlags.IsComponentsV2`;
+  `ephemeralCard()` returns `EphemeralCardPayload` with `[IsComponentsV2, Ephemeral]`. Never send
+  plain strings; `editReply` drops the ephemeral flag.
+- Locales load from `process.cwd()/locales` first (so `dist/` runs work from the repo root), then from
+  the module-relative path. Keep both `vi.json` and `en.json` in sync; missing keys fall back to `vi`.
+- Config shape lives in `src/config/defaults.ts` (`GuildConfigShape`). Use exact field names:
+  `leveling.cooldownSeconds`, `leveling.minMessageChars`, `leveling.roleMultipliers`,
+  `leveling.ignoredChannelIds`, `leveling.ignoredRoleIds`.
+- Emoji pipeline: artwork is generated procedurally (`scripts/emoji/render.ts`), written to
+  `assets/emojis/generated/*.png`, catalogued in `assets/emojis/manifest.json`, uploaded as
+  application emojis, and persisted to Mongo + `assets/emojis/generated.json` (read at boot by
+  `src/core/emojiBoot.ts`). `emo()` always falls back to unicode.
+- Metrics: `src/core/metrics.ts` counts commands/AI replies per UTC day for `/stats`.
+
+## Conventions / gotchas
+
+- ESM with `.js` import specifiers in `.ts` files (NodeNext).
+- `noUncheckedIndexedAccess`, `noImplicitOverride`, strict mode. Override base members explicitly.
+- Channel narrowing: threads have no `permissionOverwrites`; cast to `TextChannel` after
+  `isTextBased() && !isDMBased() && !isThread()`.
+- `interaction.member` may be an API payload; cast to `GuildMember` in helpers.
+- Money paths must stay atomic (`$inc` + balance guard in `findOneAndUpdate`). Never read-modify-write
+  a balance outside a transaction/repository helper.
+- Scope gate: no `EmbedBuilder`, no HTTP server/dashboard, no prefix parsing, no forbidden gameplay
+  commands. Tests enforce this.
+- Build emits `dist/src/...` because `rootDir` is `.`; `npm start` points at `dist/src/index.js`.

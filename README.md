@@ -1,1 +1,253 @@
-# Kiyu_UI
+# Kiyu UI
+
+A Discord bot built from **KORCHIBOT — MASTER BUILD SPECIFICATION v2** (see `text.txt`), renamed to
+**Kiyu UI** by the product owner. Currency stays **kcoin**.
+
+Kiyu UI combines three product shapes:
+
+- **Noctaly-style leveling and moderation** — rank cards, role rewards, multipliers, numbered cases, mod-log.
+- **OwO-style gambling-only economy** — kcoin earned from `/daily` and drops, spent on slots, coinflip, blackjack. No shop, pets, or lootboxes.
+- **BoltBot-style AI** — Gemini conversations by mention, AI channel, or replying to the bot.
+
+Every response is a **Components V2** card. There is **no web dashboard** and **no message-prefix commands**: slash commands only.
+
+---
+
+## Feature overview
+
+| Area | What ships |
+|---|---|
+| Leveling | XP per message with cooldown/ignore lists, quadratic curve, role rewards, per-role multipliers (capped 3x), `/rank` progress card, `/levels leaderboard`, `/levels admin add/remove/set/reset` |
+| Moderation | `/warn`, `/warnings`, `/delwarn`, `/kick`, `/ban`, `/unban`, `/timeout`, `/untimeout`, `/purge`, `/lock`, `/unlock`, `/slowmode`, `/case`, mod-log cards, DM notices, hierarchy checks |
+| Economy | `/balance`, `/daily` (streak), `/give` (tax + confirmation), `/leaderboard`, `/profile`, kcoin drops in active chat |
+| Gambling | `/slots` (3 reels, animated edits), `/coinflip`, `/blackjack` (buttons, 3:2 naturals, 90s idle timeout, restart refunds) |
+| AI | Gemini 2.5 Flash, per-user/per-guild/global quotas, cooldown, inflight guard, conversation memory with TTL, circuit breaker, `/ai enable`, `/ai channel`, `/ai persona`, `/ai budget`, `/ai reset`, `/ai stats` |
+| Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
+| Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
+| i18n | Vietnamese + English, per-guild locale, all copy in `locales/*.json` |
+| Emoji | 35 procedurally generated application emojis, synced to the bot application, unicode fallback |
+
+---
+
+## Tech stack
+
+- Node.js **20+**, TypeScript (ESM, `NodeNext`)
+- **discord.js v14** (Components V2 builders)
+- **MongoDB + Mongoose**
+- **Zod** environment validation, **dotenv**
+- **@google/genai** (Gemini)
+- **pino** logging, **vitest** tests
+
+---
+
+## Repository layout
+
+```
+src/
+  index.ts              boot: env → Mongo → load commands/events → login
+  client.ts             KiyuClient (commands, cooldowns, dedupe)
+  config/               env schema, defaults, limits
+  core/                 loader, i18n, logger, cooldowns, dedupe, metrics, emoji boot
+  db/                   connection, models, repositories
+  events/               ready, messageCreate, interactionCreate, guildCreate, error
+  services/             economy, gambling, leveling, moderation, drops, ai, emoji
+  ui/                   Components V2 cards, theme, emoji resolver, sanitizers, splitter
+  commands/             economy | leveling | moderation | utility | ai | config
+locales/                vi.json, en.json
+scripts/
+  deploy-commands.ts    register slash commands
+  sync-emojis.ts        render + upload application emojis
+  emoji/                renderer and asset manifest
+assets/emojis/          generated PNGs + manifest.json + generated.json
+tests/                  unit + scope-gate tests
+```
+
+---
+
+## Setup
+
+### 1. Requirements
+
+- Node.js 20 or newer
+- A MongoDB database (local or Atlas)
+- A Discord application with a bot user
+- A Gemini API key (Google AI Studio) if AI is enabled
+
+### 2. Install
+
+```bash
+npm install
+cp .env.example .env
+```
+
+### 3. Discord application
+
+1. Create an application at <https://discord.com/developers/applications>.
+2. **Bot** → copy the token into `DISCORD_TOKEN`.
+3. **General Information** → copy the Application ID into `DISCORD_CLIENT_ID`.
+4. Enable **Privileged Gateway Intents**: `SERVER MEMBERS` and `MESSAGE CONTENT`.
+5. Invite the bot with scopes `bot` and `applications.commands`. Required permissions:
+   Manage Channels, Manage Roles, Kick Members, Ban Members, Moderate Members, Manage Messages,
+   Send Messages, Embed Links (for media galleries), Read Message History.
+
+Intents used by the code: `Guilds`, `GuildMembers`, `GuildMessages`, `MessageContent`.
+
+### 4. Environment
+
+```dotenv
+DISCORD_TOKEN=
+DISCORD_CLIENT_ID=
+DEV_GUILD_ID=            # optional: instant guild-scoped command deploy
+
+MONGODB_URI=mongodb://127.0.0.1:27017/kiyui
+
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
+AI_ENABLED=true
+AI_GLOBAL_DAILY_TOKEN_BUDGET=1000000
+
+NODE_ENV=development
+LOG_LEVEL=info
+DEFAULT_LOCALE=vi
+LOG_AI_CONTENT=false
+```
+
+`src/config/env.ts` validates everything with Zod and fails fast with a readable message. On OpenHands
+Cloud, add `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `MONGODB_URI`, and `GEMINI_API_KEY` as secrets; they
+are injected as environment variables at runtime.
+
+### 5. Register commands
+
+```bash
+npm run deploy:commands
+```
+
+With `DEV_GUILD_ID` set, commands deploy to that guild instantly. Without it they deploy globally
+(propagation can take up to an hour).
+
+### 6. Emoji pipeline
+
+```bash
+npm run emojis:sync -- --dry-run   # render PNGs + manifest, no upload
+npm run emojis:list                # print the manifest (and registered app emojis if a token is set)
+npm run emojis:sync                # upload missing emojis, persist IDs, write generated.json
+npm run emojis:sync -- --force     # delete + re-upload every emoji
+```
+
+Artwork is generated procedurally (`scripts/emoji/render.ts`) as 128×128 PNGs — no third-party assets
+and no network fetch is required. The script uploads them as **application emojis**, so the bot needs
+zero server emoji slots. If an emoji is missing or deleted, `emo()` degrades to its unicode fallback
+without throwing. `assets/emojis/generated.json` is read at boot; `assets/emojis/manifest.json` is the
+human-readable catalogue.
+
+Commit the generated PNGs and manifests so deployments are reproducible.
+
+### 7. Run
+
+```bash
+npm run dev      # tsx watch
+npm run build    # tsc → dist/
+npm start        # node dist/src/index.js
+```
+
+---
+
+## Commands
+
+Economy and gambling:
+
+- `/balance [user]`, `/daily`, `/give user amount`, `/leaderboard [page]`, `/profile [user]`
+- `/slots bet`, `/coinflip bet side`, `/blackjack bet`
+
+Leveling:
+
+- `/rank [user]`, `/levels leaderboard [page]`, `/levels admin add|remove|set|reset user amount`
+
+Moderation:
+
+- `/warn`, `/warnings [page]`, `/delwarn case_id`
+- `/kick`, `/ban`, `/unban`, `/timeout`, `/untimeout`, `/purge`
+- `/lock`, `/unlock`, `/slowmode`, `/case case_id`, `/modlog channel`
+
+AI:
+
+- `/ai enable`, `/ai channel`, `/ai persona`, `/ai budget`, `/ai reset`, `/ai stats`
+
+Configuration and utility:
+
+- `/config view|locale|ai|leveling|economy|logs`, `/setup`
+- `/help`, `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar`
+
+Out-of-scope gameplay (`/shop`, `/pet`, `/hunt`, `/buy`, `/inventory`, …) does not exist and is blocked
+by the scope-gate test.
+
+### Common configuration
+
+```
+/config ai channel #ai-chat
+/config ai limits user_daily:30 guild_daily:200 cooldown:8
+/config ai persona You are the friendly helper of this server.
+/config leveling xp min:15 max:25
+/config leveling reward add level:5 role:@Active
+/config leveling multiplier add role:@Booster multiplier:1.5
+/config economy limits min:10 max:100000
+/config economy drops state:on chance:2 min_amount:50 max_amount:200
+/config logs modlog #mod-log
+/config locale en
+```
+
+---
+
+## AI cost guidance
+
+- `AI_GLOBAL_DAILY_TOKEN_BUDGET` is a hard process-wide ceiling. The AI stops calling Gemini when the
+  budget is exhausted and shows a friendly quota card.
+- Guild admins can lower per-user and per-guild request caps; environment ceilings always win.
+- `maxInputChars` (1500), `maxOutputTokens` (1024), `historyTurns` (20), and a per-user cooldown bound
+  worst-case spend.
+- An output circuit breaker opens after repeated failures so a broken key cannot cause a request storm.
+- Set `AI_ENABLED=false` to disable AI without removing the key. `LOG_AI_CONTENT=false` keeps prompts
+  and completions out of logs.
+
+---
+
+## Safety model
+
+- **No DMs, no bot loops**: `messageCreate` ignores bots, webhooks, and non-guild messages, and uses a
+  bounded dedupe cache for gateway replays.
+- **Mentions are defused**: every card sets `allowedMentions: { parse: [] }`; user text is sanitized
+  before being echoed; mass mentions are stripped from model output.
+- **Moderation defense in depth**: Discord default permissions hide commands, and every action also
+  checks actor/bot role hierarchy and permissions server-side.
+- **Money paths are atomic**: balances use Mongo `findOneAndUpdate` with `$inc` and balance guards;
+  pending bets and give confirmations are stored, swept on boot, and refunded exactly once.
+- **No classic embeds**: all UI is Components V2 (`IsComponentsV2` flag on every send/reply/edit).
+- **Secrets never logged**: pino redacts tokens and API keys.
+
+---
+
+## Testing
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+```
+
+The suite covers the XP curve, bet parsing, duration parsing, coinflip/slots/blackjack math and RTP
+bands, card/sanitizer/splitter behavior, emoji rendering, AI prompt construction, metrics, and a scope
+gate that enumerates registered command names and fails on forbidden gameplay commands.
+
+Manual QA against a live guild is described in `PLAN.md`.
+
+---
+
+## Adaptations from the spec
+
+- Bot name is **Kiyu UI** instead of KorchiBOT (owner request); kcoin is unchanged.
+- Emoji artwork is generated locally instead of fetched from Twemoji/OpenMoji. This removes a network
+  dependency and licensing ambiguity while keeping the same application-emoji pipeline and fallbacks.
+- Extra utility commands (`/profile`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar`,
+  `/setup`) are additive; no forbidden gameplay module exists.
+
+See `RESEARCH.md` for the Phase R audit trail and `PLAN.md` for build phases and QA status.

@@ -1,0 +1,400 @@
+import { deflateSync } from 'node:zlib';
+
+export type RGB = readonly [number, number, number];
+
+export interface EmojiSpec {
+  name: string;
+  shape: string;
+  bg: readonly [RGB, RGB];
+  fg: RGB;
+  accent: RGB;
+}
+
+type Predicate = (x: number, y: number) => boolean;
+type Point = readonly [number, number];
+
+const disc = (cx: number, cy: number, r: number): Predicate => (x, y) =>
+  (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+
+const ring = (cx: number, cy: number, r: number, thickness: number): Predicate => (x, y) => {
+  const d = Math.hypot(x - cx, y - cy);
+  return d <= r && d >= r - thickness;
+};
+
+const ellipse = (cx: number, cy: number, rx: number, ry: number): Predicate => (x, y) =>
+  ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+
+const box = (cx: number, cy: number, hw: number, hh: number, radius = 0): Predicate => (x, y) => {
+  const dx = Math.abs(x - cx) - (hw - radius);
+  const dy = Math.abs(y - cy) - (hh - radius);
+  if (dx <= 0 || dy <= 0) return Math.abs(x - cx) <= hw && Math.abs(y - cy) <= hh;
+  return dx * dx + dy * dy <= radius * radius;
+};
+
+function triangle(a: Point, b: Point, c: Point): Predicate {
+  const sign = (p: Point, q: Point, r: Point): number =>
+    (p[0] - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (p[1] - r[1]);
+  return (x, y) => {
+    const p: Point = [x, y];
+    const d1 = sign(p, a, b);
+    const d2 = sign(p, b, c);
+    const d3 = sign(p, c, a);
+    const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+    const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+    return !(hasNeg && hasPos);
+  };
+}
+
+const segment = (x1: number, y1: number, x2: number, y2: number, width: number): Predicate => {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len2 = dx * dx + dy * dy;
+  return (x, y) => {
+    const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len2));
+    const px = x1 + t * dx;
+    const py = y1 + t * dy;
+    return Math.hypot(x - px, y - py) <= width / 2;
+  };
+};
+
+const union =
+  (...ps: Predicate[]): Predicate =>
+  (x, y) =>
+    ps.some((p) => p(x, y));
+
+const star = (points: number, outer: number, inner: number): Predicate => (x, y) => {
+  const r = Math.hypot(x, y);
+  if (r > outer) return false;
+  const angle = Math.atan2(y, x) + Math.PI / 2;
+  const step = (Math.PI * 2) / points;
+  const local = ((angle % step) + step) % step;
+  const half = step / 2;
+  const t = Math.abs(local - half) / half;
+  const radius = inner + (outer - inner) * t;
+  return r <= radius;
+};
+
+const roundedBox = (hw: number, hh: number, radius: number): Predicate => (x, y) => {
+  const dx = Math.abs(x) - (hw - radius);
+  const dy = Math.abs(y) - (hh - radius);
+  if (dx <= 0 || dy <= 0) return Math.abs(x) <= hw && Math.abs(y) <= hh;
+  return dx * dx + dy * dy <= radius * radius;
+};
+
+export interface ShapeArt {
+  fg: Predicate;
+  accent?: Predicate;
+}
+
+export function shapeArt(shape: string): ShapeArt {
+  switch (shape) {
+    case 'coin':
+      return { fg: ring(0, 0, 0.52, 0.1), accent: disc(0, 0, 0.36) };
+    case 'gem':
+      return {
+        fg: (x, y) => Math.abs(x) + Math.abs(y) <= 0.6,
+        accent: (x, y) => y < -0.08 && Math.abs(x) + Math.abs(y) <= 0.6,
+      };
+    case 'star':
+      return { fg: star(5, 0.6, 0.26) };
+    case 'heart':
+      return {
+        fg: union(
+          disc(-0.2, -0.16, 0.26),
+          disc(0.2, -0.16, 0.26),
+          triangle([-0.46, -0.05], [0.46, -0.05], [0, 0.55]),
+        ),
+      };
+    case 'spade':
+      return {
+        fg: union(
+          disc(-0.2, 0.14, 0.26),
+          disc(0.2, 0.14, 0.26),
+          triangle([-0.46, 0.03], [0.46, 0.03], [0, -0.55]),
+          box(0, 0.4, 0.08, 0.2, 0.03),
+        ),
+      };
+    case 'club':
+      return {
+        fg: union(
+          disc(0, -0.2, 0.24),
+          disc(-0.26, 0.14, 0.24),
+          disc(0.26, 0.14, 0.24),
+          box(0, 0.4, 0.08, 0.2, 0.03),
+        ),
+      };
+    case 'card':
+      return {
+        fg: roundedBox(0.36, 0.5, 0.1),
+        accent: (x, y) => Math.abs(x) <= 0.26 && Math.abs(y) <= 0.38,
+      };
+    case 'card_back':
+      return {
+        fg: roundedBox(0.36, 0.5, 0.1),
+        accent: (x, y) => Math.abs(x) + Math.abs(y) <= 0.24,
+      };
+    case 'dice':
+      return {
+        fg: roundedBox(0.46, 0.46, 0.14),
+        accent: union(
+          disc(-0.22, -0.22, 0.07),
+          disc(0, 0, 0.07),
+          disc(0.22, 0.22, 0.07),
+          disc(0.22, -0.22, 0.07),
+          disc(-0.22, 0.22, 0.07),
+        ),
+      };
+    case 'bars':
+      return {
+        fg: union(
+          box(-0.34, 0.1, 0.12, 0.34, 0.05),
+          box(0, -0.02, 0.12, 0.46, 0.05),
+          box(0.34, 0.18, 0.12, 0.26, 0.05),
+        ),
+      };
+    case 'check':
+      return {
+        fg: union(segment(-0.42, 0.02, -0.1, 0.36, 0.2), segment(-0.1, 0.36, 0.46, -0.32, 0.2)),
+      };
+    case 'cross':
+      return {
+        fg: union(segment(-0.36, -0.36, 0.36, 0.36, 0.18), segment(0.36, -0.36, -0.36, 0.36, 0.18)),
+      };
+    case 'lock':
+      return {
+        fg: union(ring(0, -0.18, 0.3, 0.12), box(0, 0.2, 0.44, 0.34, 0.1)),
+        accent: disc(0, 0.16, 0.09),
+      };
+    case 'hourglass':
+      return {
+        fg: union(
+          triangle([-0.38, -0.46], [0.38, -0.46], [0, 0]),
+          triangle([-0.38, 0.46], [0.38, 0.46], [0, 0]),
+          box(0, -0.48, 0.44, 0.05, 0.02),
+          box(0, 0.48, 0.44, 0.05, 0.02),
+        ),
+      };
+    case 'robot':
+      return {
+        fg: union(box(0, 0.04, 0.44, 0.38, 0.12), box(0, -0.46, 0.05, 0.12, 0.02), disc(0, -0.6, 0.07)),
+        accent: union(disc(-0.18, 0, 0.09), disc(0.18, 0, 0.09), box(0, 0.24, 0.16, 0.04, 0.02)),
+      };
+    case 'trophy':
+      return {
+        fg: union(
+          triangle([-0.42, -0.46], [0.42, -0.46], [0, 0.1]),
+          box(0, 0.24, 0.07, 0.2, 0.02),
+          box(0, 0.46, 0.3, 0.07, 0.03),
+          ring(-0.42, -0.3, 0.16, 0.07),
+          ring(0.42, -0.3, 0.16, 0.07),
+        ),
+      };
+    case 'medal':
+      return {
+        fg: union(
+          triangle([-0.3, -0.62], [-0.02, -0.62], [-0.14, -0.06]),
+          triangle([0.3, -0.62], [0.02, -0.62], [0.14, -0.06]),
+          disc(0, 0.18, 0.36),
+        ),
+        accent: star(5, 0.22, 0.09),
+      };
+    case 'bag':
+      return {
+        fg: union(
+          (x, y) => Math.abs(x) <= 0.5 && y >= -0.1 && y <= 0.55 && Math.abs(x) <= 0.5 - (y - 0.55) * 0.2,
+          ring(0, -0.2, 0.26, 0.1),
+        ),
+        accent: box(0, -0.08, 0.5, 0.06, 0.02),
+      };
+    case 'burst':
+      return { fg: star(8, 0.62, 0.3) };
+    case 'battery':
+      return {
+        fg: union(box(0, 0, 0.5, 0.32, 0.08), box(0.56, 0, 0.06, 0.14, 0.02)),
+        accent: union(box(-0.2, 0, 0.1, 0.16, 0.02), box(0.1, 0, 0.1, 0.16, 0.02)),
+      };
+    case 'hammer':
+      return {
+        fg: union(segment(-0.3, 0.5, 0.2, -0.1, 0.16), box(0.26, -0.3, 0.32, 0.16, 0.05)),
+      };
+    case 'scissors':
+      return {
+        fg: union(segment(-0.3, -0.5, 0.3, 0.5, 0.12), segment(0.3, -0.5, -0.3, 0.5, 0.12)),
+        accent: union(ring(-0.3, -0.52, 0.14, 0.07), ring(0.3, -0.52, 0.14, 0.07)),
+      };
+    case 'slot':
+      return {
+        fg: union(
+          roundedBox(0.56, 0.4, 0.12),
+          box(0.62, -0.1, 0.05, 0.3, 0.02),
+          disc(0.62, -0.44, 0.07),
+        ),
+        accent: union(disc(-0.3, 0, 0.16), disc(0, 0, 0.16), disc(0.3, 0, 0.16)),
+      };
+    case 'cherry':
+      return {
+        fg: union(
+          disc(-0.22, 0.26, 0.22),
+          disc(0.24, 0.32, 0.2),
+          segment(-0.2, 0.06, 0.05, -0.5, 0.05),
+          segment(0.24, 0.12, 0.05, -0.5, 0.05),
+        ),
+      };
+    case 'lemon':
+      return {
+        fg: (x, y) => ellipse(0, 0, 0.56, 0.36)(x * 0.8 + y * 0.6, y * 0.8 - x * 0.6),
+      };
+    case 'orange':
+      return {
+        fg: disc(0, 0, 0.5),
+        accent: union(
+          segment(0, 0, 0, -0.5, 0.04),
+          segment(0, 0, 0.42, -0.27, 0.04),
+          segment(0, 0, -0.42, -0.27, 0.04),
+        ),
+      };
+    case 'watermelon':
+      return {
+        fg: (x, y) => y >= 0 && Math.hypot(x, y) <= 0.56,
+        accent: (x, y) => y >= 0 && Math.hypot(x, y) <= 0.56 && Math.hypot(x, y) >= 0.46,
+      };
+    case 'bell':
+      return {
+        fg: union(
+          (x, y) => y >= -0.5 && y <= 0.28 && Math.abs(x) <= 0.1 + (y + 0.5) * 0.55,
+          box(0, 0.34, 0.4, 0.07, 0.03),
+          disc(0, 0.5, 0.09),
+        ),
+      };
+    case 'seven':
+      return {
+        fg: union(segment(-0.34, -0.4, 0.34, -0.4, 0.18), segment(0.34, -0.4, -0.06, 0.46, 0.18)),
+      };
+    case 'square':
+      return { fg: roundedBox(0.46, 0.46, 0.08) };
+    case 'triangle':
+      return { fg: triangle([-0.5, 0.42], [0.5, 0.42], [0, -0.48]) };
+    case 'wrench':
+      return {
+        fg: union(
+          segment(-0.3, 0.3, 0.24, -0.24, 0.16),
+          ring(-0.38, 0.38, 0.22, 0.1),
+          ring(0.3, -0.3, 0.22, 0.1),
+        ),
+      };
+    case 'joker':
+      return { fg: roundedBox(0.36, 0.5, 0.1), accent: star(5, 0.24, 0.1) };
+    default:
+      return { fg: roundedBox(0.46, 0.46, 0.12) };
+  }
+}
+
+function clamp255(n: number): number {
+  return Math.max(0, Math.min(255, Math.round(n)));
+}
+
+function mix(a: RGB, b: RGB, t: number): RGB {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+export function renderEmojiPng(spec: EmojiSpec, size = 128): Buffer {
+  const art = shapeArt(spec.shape);
+  const out = Buffer.alloc(size * size * 4);
+  const ss = 3;
+  const tile = roundedBox(0.94, 0.94, 0.26);
+
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let covered = 0;
+
+      for (let sy = 0; sy < ss; sy++) {
+        for (let sx = 0; sx < ss; sx++) {
+          const x = ((px + (sx + 0.5) / ss) / size) * 2 - 1;
+          const y = ((py + (sy + 0.5) / ss) / size) * 2 - 1;
+          if (!tile(x, y)) continue;
+          covered += 1;
+
+          if (art.accent?.(x, y)) {
+            r += spec.accent[0];
+            g += spec.accent[1];
+            b += spec.accent[2];
+          } else if (art.fg(x, y)) {
+            r += spec.fg[0];
+            g += spec.fg[1];
+            b += spec.fg[2];
+          } else {
+            const bg = mix(spec.bg[0], spec.bg[1], (y + 1) / 2);
+            r += bg[0];
+            g += bg[1];
+            b += bg[2];
+          }
+        }
+      }
+
+      const idx = (py * size + px) * 4;
+      if (covered === 0) {
+        out[idx + 3] = 0;
+        continue;
+      }
+      out[idx] = clamp255(r / covered);
+      out[idx + 1] = clamp255(g / covered);
+      out[idx + 2] = clamp255(b / covered);
+      out[idx + 3] = clamp255((covered / (ss * ss)) * 255);
+    }
+  }
+
+  return encodePng(size, size, out);
+}
+
+const crcTable = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(buf: Buffer): number {
+  let c = 0xffffffff;
+  for (const byte of buf) c = (crcTable[(c ^ byte) & 0xff] ?? 0) ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function chunk(type: string, data: Buffer): Buffer {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length, 0);
+  const typeBuf = Buffer.from(type, 'ascii');
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
+  return Buffer.concat([length, typeBuf, data, crc]);
+}
+
+export function encodePng(width: number, height: number, rgba: Buffer): Buffer {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  ihdr[10] = 0;
+  ihdr[11] = 0;
+  ihdr[12] = 0;
+
+  const stride = width * 4;
+  const raw = Buffer.alloc((stride + 1) * height);
+  for (let y = 0; y < height; y++) {
+    raw[y * (stride + 1)] = 0;
+    rgba.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+  }
+
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw, { level: 9 })),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
