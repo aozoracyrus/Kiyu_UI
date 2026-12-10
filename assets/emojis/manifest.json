@@ -1,0 +1,390 @@
+{
+  "generatedAt": "2026-12-10T17:11:38.510Z",
+  "note": "Artwork is generated procedurally (see scripts/emoji/render.ts); no third-party asset is fetched.",
+  "emojis": [
+    {
+      "name": "kcoin",
+      "unicode": "🪙",
+      "codepoint": "1fa99",
+      "keywords": [
+        "coin",
+        "currency",
+        "money"
+      ],
+      "shape": "coin"
+    },
+    {
+      "name": "money_bag",
+      "unicode": "💰",
+      "codepoint": "1f4b0",
+      "keywords": [
+        "bag",
+        "money",
+        "rich"
+      ],
+      "shape": "bag"
+    },
+    {
+      "name": "money_wings",
+      "unicode": "💸",
+      "codepoint": "1f4b8",
+      "keywords": [
+        "transfer",
+        "pay",
+        "fly"
+      ],
+      "shape": "bag"
+    },
+    {
+      "name": "slot_machine",
+      "unicode": "🎰",
+      "codepoint": "1f3b0",
+      "keywords": [
+        "slot",
+        "gamble",
+        "spin"
+      ],
+      "shape": "slot"
+    },
+    {
+      "name": "cherry",
+      "unicode": "🍒",
+      "codepoint": "1f352",
+      "keywords": [
+        "cherry",
+        "fruit",
+        "slot"
+      ],
+      "shape": "cherry"
+    },
+    {
+      "name": "lemon",
+      "unicode": "🍋",
+      "codepoint": "1f34b",
+      "keywords": [
+        "lemon",
+        "fruit",
+        "slot"
+      ],
+      "shape": "lemon"
+    },
+    {
+      "name": "orange",
+      "unicode": "🍊",
+      "codepoint": "1f34a",
+      "keywords": [
+        "orange",
+        "fruit",
+        "slot"
+      ],
+      "shape": "orange"
+    },
+    {
+      "name": "watermelon",
+      "unicode": "🍉",
+      "codepoint": "1f349",
+      "keywords": [
+        "watermelon",
+        "fruit",
+        "slot"
+      ],
+      "shape": "watermelon"
+    },
+    {
+      "name": "bell",
+      "unicode": "🔔",
+      "codepoint": "1f514",
+      "keywords": [
+        "bell",
+        "slot",
+        "ring"
+      ],
+      "shape": "bell"
+    },
+    {
+      "name": "star",
+      "unicode": "⭐",
+      "codepoint": "2b50",
+      "keywords": [
+        "star",
+        "favorite"
+      ],
+      "shape": "star"
+    },
+    {
+      "name": "gem",
+      "unicode": "💎",
+      "codepoint": "1f48e",
+      "keywords": [
+        "gem",
+        "diamond",
+        "rare"
+      ],
+      "shape": "gem"
+    },
+    {
+      "name": "seven",
+      "unicode": "7️⃣",
+      "codepoint": "37",
+      "keywords": [
+        "seven",
+        "slot",
+        "jackpot"
+      ],
+      "shape": "seven"
+    },
+    {
+      "name": "spade",
+      "unicode": "♠️",
+      "codepoint": "2660",
+      "keywords": [
+        "spade",
+        "card",
+        "blackjack"
+      ],
+      "shape": "spade"
+    },
+    {
+      "name": "heart",
+      "unicode": "♥️",
+      "codepoint": "2665",
+      "keywords": [
+        "heart",
+        "card",
+        "love"
+      ],
+      "shape": "heart"
+    },
+    {
+      "name": "diamond",
+      "unicode": "♦️",
+      "codepoint": "2666",
+      "keywords": [
+        "diamond",
+        "card",
+        "suit"
+      ],
+      "shape": "gem"
+    },
+    {
+      "name": "club",
+      "unicode": "♣️",
+      "codepoint": "2663",
+      "keywords": [
+        "club",
+        "card",
+        "suit"
+      ],
+      "shape": "club"
+    },
+    {
+      "name": "card_back",
+      "unicode": "🎴",
+      "codepoint": "1f3b4",
+      "keywords": [
+        "card",
+        "back",
+        "hidden"
+      ],
+      "shape": "card_back"
+    },
+    {
+      "name": "joker",
+      "unicode": "🃏",
+      "codepoint": "1f0cf",
+      "keywords": [
+        "joker",
+        "card",
+        "wild"
+      ],
+      "shape": "joker"
+    },
+    {
+      "name": "trophy",
+      "unicode": "🏆",
+      "codepoint": "1f3c6",
+      "keywords": [
+        "trophy",
+        "rank",
+        "winner"
+      ],
+      "shape": "trophy"
+    },
+    {
+      "name": "medal_gold",
+      "unicode": "🥇",
+      "codepoint": "1f947",
+      "keywords": [
+        "medal",
+        "first",
+        "gold"
+      ],
+      "shape": "medal"
+    },
+    {
+      "name": "medal_silver",
+      "unicode": "🥈",
+      "codepoint": "1f948",
+      "keywords": [
+        "medal",
+        "second",
+        "silver"
+      ],
+      "shape": "medal"
+    },
+    {
+      "name": "medal_bronze",
+      "unicode": "🥉",
+      "codepoint": "1f949",
+      "keywords": [
+        "medal",
+        "third",
+        "bronze"
+      ],
+      "shape": "medal"
+    },
+    {
+      "name": "hourglass",
+      "unicode": "⏳",
+      "codepoint": "23f3",
+      "keywords": [
+        "time",
+        "wait",
+        "cooldown"
+      ],
+      "shape": "hourglass"
+    },
+    {
+      "name": "battery",
+      "unicode": "🔋",
+      "codepoint": "1f50b",
+      "keywords": [
+        "ping",
+        "latency",
+        "power"
+      ],
+      "shape": "battery"
+    },
+    {
+      "name": "robot",
+      "unicode": "🤖",
+      "codepoint": "1f916",
+      "keywords": [
+        "ai",
+        "bot",
+        "gemini"
+      ],
+      "shape": "robot"
+    },
+    {
+      "name": "hammer",
+      "unicode": "🔨",
+      "codepoint": "1f528",
+      "keywords": [
+        "mod",
+        "ban",
+        "hammer"
+      ],
+      "shape": "hammer"
+    },
+    {
+      "name": "lock",
+      "unicode": "🔒",
+      "codepoint": "1f512",
+      "keywords": [
+        "lock",
+        "close",
+        "channel"
+      ],
+      "shape": "lock"
+    },
+    {
+      "name": "tada",
+      "unicode": "🎉",
+      "codepoint": "1f389",
+      "keywords": [
+        "party",
+        "drop",
+        "celebrate"
+      ],
+      "shape": "burst"
+    },
+    {
+      "name": "warning",
+      "unicode": "⚠️",
+      "codepoint": "26a0",
+      "keywords": [
+        "warn",
+        "caution",
+        "error"
+      ],
+      "shape": "triangle"
+    },
+    {
+      "name": "wrench",
+      "unicode": "🔧",
+      "codepoint": "1f527",
+      "keywords": [
+        "config",
+        "setup",
+        "tools"
+      ],
+      "shape": "wrench"
+    },
+    {
+      "name": "scissors",
+      "unicode": "✂️",
+      "codepoint": "2702",
+      "keywords": [
+        "purge",
+        "cut",
+        "delete"
+      ],
+      "shape": "scissors"
+    },
+    {
+      "name": "chart",
+      "unicode": "📈",
+      "codepoint": "1f4c8",
+      "keywords": [
+        "leaderboard",
+        "stats",
+        "chart"
+      ],
+      "shape": "bars"
+    },
+    {
+      "name": "check",
+      "unicode": "✅",
+      "codepoint": "2705",
+      "keywords": [
+        "ok",
+        "success",
+        "done"
+      ],
+      "shape": "check"
+    },
+    {
+      "name": "cross",
+      "unicode": "❌",
+      "codepoint": "274c",
+      "keywords": [
+        "no",
+        "fail",
+        "cancel"
+      ],
+      "shape": "cross"
+    },
+    {
+      "name": "dice",
+      "unicode": "🎲",
+      "codepoint": "1f3b2",
+      "keywords": [
+        "dice",
+        "random",
+        "coinflip"
+      ],
+      "shape": "dice"
+    }
+  ]
+}

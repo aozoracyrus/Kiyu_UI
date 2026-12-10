@@ -1,0 +1,25 @@
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { moderateMember } from '../../services/moderation/moderate.js';
+import { caseCard } from '../../services/moderation/moderationService.js';
+import type { Command } from '../../types/index.js';
+
+export default {
+  data: new SlashCommandBuilder()
+    .setName('warn')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
+    .setDescription('Warn a member')
+    .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
+    .addStringOption((o) => o.setName('reason').setDescription('Reason')),
+  cooldownSeconds: 3,
+  async execute(interaction) {
+    await interaction.deferReply();
+    const reason = interaction.options.getString('reason') ?? '';
+    const { modCase, locale } = await moderateMember(interaction, {
+      type: 'warn',
+      permission: PermissionFlagsBits.ModerateMembers,
+      reason,
+      action: async () => undefined,
+    });
+    await interaction.editReply(caseCard(modCase, locale));
+  },
+} satisfies Command;
