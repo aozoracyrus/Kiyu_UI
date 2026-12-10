@@ -72,6 +72,14 @@ const ENTRIES: Entry[] = [
   { name: 'check', shape: 'check', palette: 'green', unicode: '✅', keywords: ['ok', 'success', 'done'] },
   { name: 'cross', shape: 'cross', palette: 'red', unicode: '❌', keywords: ['no', 'fail', 'cancel'] },
   { name: 'dice', shape: 'dice', palette: 'violet', unicode: '🎲', keywords: ['dice', 'random', 'coinflip'] },
+  { name: 'coin_heads', shape: 'coin_face', palette: 'gold', unicode: '🪙', keywords: ['coinflip', 'heads', 'coin'] },
+  { name: 'coin_tails', shape: 'coin_star', palette: 'amber', unicode: '🟡', keywords: ['coinflip', 'tails', 'coin'] },
+  { name: 'cards', shape: 'cards', palette: 'blue', unicode: '🎴', keywords: ['cards', 'hand', 'blackjack'] },
+  { name: 'card_a', shape: 'card_a', palette: 'gold', unicode: '🂡', keywords: ['ace', 'card', 'blackjack'] },
+  { name: 'card_k', shape: 'card_k', palette: 'violet', unicode: '🂮', keywords: ['king', 'card', 'blackjack'] },
+  { name: 'card_q', shape: 'card_q', palette: 'pink', unicode: '🂭', keywords: ['queen', 'card', 'blackjack'] },
+  { name: 'card_j', shape: 'card_j', palette: 'blue', unicode: '🂫', keywords: ['jack', 'card', 'blackjack'] },
+  { name: 'card_10', shape: 'card_ten', palette: 'green', unicode: '🂪', keywords: ['ten', 'card', 'blackjack'] },
 ];
 
 export const EMOJI_ASSETS: EmojiAssetSpec[] = ENTRIES.map((entry) => {

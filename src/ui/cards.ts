@@ -178,7 +178,7 @@ export function coinflipCard(input: {
   displayName: string;
 }): CardPayload {
   const { locale, result } = input;
-  const sideEmoji = result.side === 'heads' ? emo('star') : emo('gem');
+  const sideEmoji = result.side === 'heads' ? emo('coin_heads') : emo('coin_tails');
   const lines = [
     kv(t(locale, 'gambling.coinflip.pick'), result.pick === 'heads' ? t(locale, 'gambling.coinflip.heads') : t(locale, 'gambling.coinflip.tails')),
     kv(t(locale, 'gambling.coinflip.result'), `${sideEmoji} ${result.side === 'heads' ? t(locale, 'gambling.coinflip.heads') : t(locale, 'gambling.coinflip.tails')}`),
@@ -201,7 +201,19 @@ function cardLabel(card: BjCard, _locale: Locale): string {
         : card.suit === 'diamond'
           ? emo('diamond')
           : emo('club');
-  return `${card.rank}${suitEmoji}`;
+  const rankEmoji =
+    card.rank === 'A'
+      ? emo('card_a')
+      : card.rank === 'K'
+        ? emo('card_k')
+        : card.rank === 'Q'
+          ? emo('card_q')
+          : card.rank === 'J'
+            ? emo('card_j')
+            : card.rank === '10'
+              ? emo('card_10')
+              : null;
+  return rankEmoji ? `${rankEmoji}${suitEmoji}` : `${card.rank}${suitEmoji}`;
 }
 
 export function blackjackCard(input: {
