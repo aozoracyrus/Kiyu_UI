@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { EMOJI_ASSETS } from '../../scripts/emoji/assets.js';
 import { renderEmojiPng, shapeArt } from '../../scripts/emoji/render.js';
@@ -9,6 +10,16 @@ describe('emoji asset manifest', () => {
   it('covers every EmojiName used by the bot', () => {
     const names = new Set(EMOJI_ASSETS.map((a) => a.name));
     for (const name of EmojiNames) expect(names.has(name), name).toBe(true);
+  });
+
+  it('ships vendored artwork for file-backed assets', async () => {
+    const vendor = new URL('../../assets/emojis/vendor/twemoji/', import.meta.url);
+    const fileBacked = EMOJI_ASSETS.filter((asset) => asset.file);
+    expect(fileBacked.length).toBe(8);
+    for (const asset of fileBacked) {
+      const png = await readFile(new URL(asset.file!, vendor));
+      expect(png.subarray(0, 8).equals(PNG_SIGNATURE), asset.name).toBe(true);
+    }
   });
 
   it('has unique names and a known shape', () => {

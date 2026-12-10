@@ -25,7 +25,7 @@ Every response is a **Components V2** card. There is **no web dashboard** and **
 | Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
 | Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
 | i18n | Vietnamese + English, per-guild locale, all copy in `locales/*.json` |
-| Emoji | 90 procedurally generated application emojis, synced to the bot application, unicode fallback |
+| Emoji | 90 application emojis (52-card deck + UI icons, Twemoji slot symbols), unicode fallback |
 
 ---
 
@@ -134,8 +134,9 @@ npm run emojis:sync                # upload missing emojis, persist IDs, write g
 npm run emojis:sync -- --force     # delete + re-upload every emoji
 ```
 
-Artwork is generated procedurally (`scripts/emoji/render.ts`) as 128×128 PNGs — no third-party assets
-and no network fetch is required. The script uploads them as **application emojis**, so the bot needs
+Artwork is generated procedurally (`scripts/emoji/render.ts`) as 128×128 PNGs, except the eight slot
+symbols, which use vendored Twemoji graphics under CC-BY 4.0 (`assets/emojis/vendor/twemoji/CREDIT.md`).
+No network fetch is required at build or boot time. The script uploads them as **application emojis**, so the bot needs
 zero server emoji slots. If an emoji is missing or deleted, `emo()` degrades to its unicode fallback
 without throwing. `assets/emojis/generated.json` is read at boot; `assets/emojis/manifest.json` is the
 human-readable catalogue.

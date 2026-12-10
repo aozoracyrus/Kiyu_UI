@@ -4,6 +4,8 @@ import { CARD_RANKS, CARD_SUITS, cardEmojiName, cardUnicode } from '../../src/ui
 export interface EmojiAssetSpec extends EmojiSpec {
   unicode: string;
   keywords: string[];
+  /** Vendored artwork (relative to assets/emojis/vendor/twemoji) used instead of the procedural renderer. */
+  file?: string;
 }
 
 function hex(value: string): RGB {
@@ -37,6 +39,7 @@ interface Entry {
   palette: keyof typeof PALETTES;
   unicode: string;
   keywords: string[];
+  file?: string;
 }
 
 const ENTRIES: Entry[] = [
@@ -44,14 +47,14 @@ const ENTRIES: Entry[] = [
   { name: 'money_bag', shape: 'bag', palette: 'gold', unicode: '💰', keywords: ['bag', 'money', 'rich'] },
   { name: 'money_wings', shape: 'bag', palette: 'green', unicode: '💸', keywords: ['transfer', 'pay', 'fly'] },
   { name: 'slot_machine', shape: 'slot', palette: 'violet', unicode: '🎰', keywords: ['slot', 'gamble', 'spin'] },
-  { name: 'cherry', shape: 'cherry', palette: 'red', unicode: '🍒', keywords: ['cherry', 'fruit', 'slot'] },
-  { name: 'lemon', shape: 'lemon', palette: 'amber', unicode: '🍋', keywords: ['lemon', 'fruit', 'slot'] },
-  { name: 'orange', shape: 'orange', palette: 'amber', unicode: '🍊', keywords: ['orange', 'fruit', 'slot'] },
-  { name: 'watermelon', shape: 'watermelon', palette: 'green', unicode: '🍉', keywords: ['watermelon', 'fruit', 'slot'] },
-  { name: 'bell', shape: 'bell', palette: 'gold', unicode: '🔔', keywords: ['bell', 'slot', 'ring'] },
-  { name: 'star', shape: 'star', palette: 'gold', unicode: '⭐', keywords: ['star', 'favorite'] },
-  { name: 'gem', shape: 'gem', palette: 'blue', unicode: '💎', keywords: ['gem', 'diamond', 'rare'] },
-  { name: 'seven', shape: 'seven', palette: 'red', unicode: '7️⃣', keywords: ['seven', 'slot', 'jackpot'] },
+  { name: 'cherry', shape: 'cherry', palette: 'red', unicode: '🍒', keywords: ['cherry', 'fruit', 'slot'], file: '1f352.png' },
+  { name: 'lemon', shape: 'lemon', palette: 'amber', unicode: '🍋', keywords: ['lemon', 'fruit', 'slot'], file: '1f34b.png' },
+  { name: 'orange', shape: 'orange', palette: 'amber', unicode: '🍊', keywords: ['orange', 'fruit', 'slot'], file: '1f34a.png' },
+  { name: 'watermelon', shape: 'watermelon', palette: 'green', unicode: '🍉', keywords: ['watermelon', 'fruit', 'slot'], file: '1f349.png' },
+  { name: 'bell', shape: 'bell', palette: 'gold', unicode: '🔔', keywords: ['bell', 'slot', 'ring'], file: '1f514.png' },
+  { name: 'star', shape: 'star', palette: 'gold', unicode: '⭐', keywords: ['star', 'favorite'], file: '2b50.png' },
+  { name: 'gem', shape: 'gem', palette: 'blue', unicode: '💎', keywords: ['gem', 'diamond', 'rare'], file: '1f48e.png' },
+  { name: 'seven', shape: 'seven', palette: 'red', unicode: '7️⃣', keywords: ['seven', 'slot', 'jackpot'], file: '37-20e3.png' },
   { name: 'spade', shape: 'spade', palette: 'slate', unicode: '♠️', keywords: ['spade', 'card', 'blackjack'] },
   { name: 'heart', shape: 'heart', palette: 'red', unicode: '♥️', keywords: ['heart', 'card', 'love'] },
   { name: 'diamond', shape: 'gem', palette: 'pink', unicode: '♦️', keywords: ['diamond', 'card', 'suit'] },
@@ -99,6 +102,7 @@ export const EMOJI_ASSETS: EmojiAssetSpec[] = ENTRIES.map((entry) => {
     accent: palette.accent,
     unicode: entry.unicode,
     keywords: entry.keywords,
+    ...(entry.file ? { file: entry.file } : {}),
   };
 });
 

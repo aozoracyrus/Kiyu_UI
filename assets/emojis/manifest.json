@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-10T17:45:00.059Z",
-  "note": "Artwork is generated procedurally (see scripts/emoji/render.ts); no third-party asset is fetched.",
+  "generatedAt": "2026-12-10T17:49:26.909Z",
+  "note": "Slot symbols use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); all other artwork is generated procedurally by scripts/emoji/render.ts.",
   "emojis": [
     {
       "name": "kcoin",
@@ -11,6 +11,7 @@
         "currency",
         "money"
       ],
+      "source": "procedural",
       "shape": "coin"
     },
     {
@@ -22,6 +23,7 @@
         "money",
         "rich"
       ],
+      "source": "procedural",
       "shape": "bag"
     },
     {
@@ -33,6 +35,7 @@
         "pay",
         "fly"
       ],
+      "source": "procedural",
       "shape": "bag"
     },
     {
@@ -44,6 +47,7 @@
         "gamble",
         "spin"
       ],
+      "source": "procedural",
       "shape": "slot"
     },
     {
@@ -55,6 +59,7 @@
         "fruit",
         "slot"
       ],
+      "source": "twemoji",
       "shape": "cherry"
     },
     {
@@ -66,6 +71,7 @@
         "fruit",
         "slot"
       ],
+      "source": "twemoji",
       "shape": "lemon"
     },
     {
@@ -77,6 +83,7 @@
         "fruit",
         "slot"
       ],
+      "source": "twemoji",
       "shape": "orange"
     },
     {
@@ -88,6 +95,7 @@
         "fruit",
         "slot"
       ],
+      "source": "twemoji",
       "shape": "watermelon"
     },
     {
@@ -99,6 +107,7 @@
         "slot",
         "ring"
       ],
+      "source": "twemoji",
       "shape": "bell"
     },
     {
@@ -109,6 +118,7 @@
         "star",
         "favorite"
       ],
+      "source": "twemoji",
       "shape": "star"
     },
     {
@@ -120,6 +130,7 @@
         "diamond",
         "rare"
       ],
+      "source": "twemoji",
       "shape": "gem"
     },
     {
@@ -131,6 +142,7 @@
         "slot",
         "jackpot"
       ],
+      "source": "twemoji",
       "shape": "seven"
     },
     {
@@ -142,6 +154,7 @@
         "card",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "spade"
     },
     {
@@ -153,6 +166,7 @@
         "card",
         "love"
       ],
+      "source": "procedural",
       "shape": "heart"
     },
     {
@@ -164,6 +178,7 @@
         "card",
         "suit"
       ],
+      "source": "procedural",
       "shape": "gem"
     },
     {
@@ -175,6 +190,7 @@
         "card",
         "suit"
       ],
+      "source": "procedural",
       "shape": "club"
     },
     {
@@ -186,6 +202,7 @@
         "back",
         "hidden"
       ],
+      "source": "procedural",
       "shape": "card_back"
     },
     {
@@ -197,6 +214,7 @@
         "card",
         "wild"
       ],
+      "source": "procedural",
       "shape": "joker"
     },
     {
@@ -208,6 +226,7 @@
         "rank",
         "winner"
       ],
+      "source": "procedural",
       "shape": "trophy"
     },
     {
@@ -219,6 +238,7 @@
         "first",
         "gold"
       ],
+      "source": "procedural",
       "shape": "medal"
     },
     {
@@ -230,6 +250,7 @@
         "second",
         "silver"
       ],
+      "source": "procedural",
       "shape": "medal"
     },
     {
@@ -241,6 +262,7 @@
         "third",
         "bronze"
       ],
+      "source": "procedural",
       "shape": "medal"
     },
     {
@@ -252,6 +274,7 @@
         "wait",
         "cooldown"
       ],
+      "source": "procedural",
       "shape": "hourglass"
     },
     {
@@ -263,6 +286,7 @@
         "latency",
         "power"
       ],
+      "source": "procedural",
       "shape": "battery"
     },
     {
@@ -274,6 +298,7 @@
         "bot",
         "gemini"
       ],
+      "source": "procedural",
       "shape": "robot"
     },
     {
@@ -285,6 +310,7 @@
         "ban",
         "hammer"
       ],
+      "source": "procedural",
       "shape": "hammer"
     },
     {
@@ -296,6 +322,7 @@
         "close",
         "channel"
       ],
+      "source": "procedural",
       "shape": "lock"
     },
     {
@@ -307,6 +334,7 @@
         "drop",
         "celebrate"
       ],
+      "source": "procedural",
       "shape": "burst"
     },
     {
@@ -318,6 +346,7 @@
         "caution",
         "error"
       ],
+      "source": "procedural",
       "shape": "triangle"
     },
     {
@@ -329,6 +358,7 @@
         "setup",
         "tools"
       ],
+      "source": "procedural",
       "shape": "wrench"
     },
     {
@@ -340,6 +370,7 @@
         "cut",
         "delete"
       ],
+      "source": "procedural",
       "shape": "scissors"
     },
     {
@@ -351,6 +382,7 @@
         "stats",
         "chart"
       ],
+      "source": "procedural",
       "shape": "bars"
     },
     {
@@ -362,6 +394,7 @@
         "success",
         "done"
       ],
+      "source": "procedural",
       "shape": "check"
     },
     {
@@ -373,6 +406,7 @@
         "fail",
         "cancel"
       ],
+      "source": "procedural",
       "shape": "cross"
     },
     {
@@ -384,6 +418,7 @@
         "random",
         "coinflip"
       ],
+      "source": "procedural",
       "shape": "dice"
     },
     {
@@ -395,6 +430,7 @@
         "heads",
         "coin"
       ],
+      "source": "procedural",
       "shape": "coin_face"
     },
     {
@@ -406,6 +442,7 @@
         "tails",
         "coin"
       ],
+      "source": "procedural",
       "shape": "coin_star"
     },
     {
@@ -417,6 +454,7 @@
         "hand",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "cards"
     },
     {
@@ -429,6 +467,7 @@
         "a",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:A"
     },
     {
@@ -441,6 +480,7 @@
         "2",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:2"
     },
     {
@@ -453,6 +493,7 @@
         "3",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:3"
     },
     {
@@ -465,6 +506,7 @@
         "4",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:4"
     },
     {
@@ -477,6 +519,7 @@
         "5",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:5"
     },
     {
@@ -489,6 +532,7 @@
         "6",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:6"
     },
     {
@@ -501,6 +545,7 @@
         "7",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:7"
     },
     {
@@ -513,6 +558,7 @@
         "8",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:8"
     },
     {
@@ -525,6 +571,7 @@
         "9",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:9"
     },
     {
@@ -537,6 +584,7 @@
         "10",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:10"
     },
     {
@@ -549,6 +597,7 @@
         "j",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:J"
     },
     {
@@ -561,6 +610,7 @@
         "q",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:Q"
     },
     {
@@ -573,6 +623,7 @@
         "k",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:spade:K"
     },
     {
@@ -585,6 +636,7 @@
         "a",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:A"
     },
     {
@@ -597,6 +649,7 @@
         "2",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:2"
     },
     {
@@ -609,6 +662,7 @@
         "3",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:3"
     },
     {
@@ -621,6 +675,7 @@
         "4",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:4"
     },
     {
@@ -633,6 +688,7 @@
         "5",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:5"
     },
     {
@@ -645,6 +701,7 @@
         "6",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:6"
     },
     {
@@ -657,6 +714,7 @@
         "7",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:7"
     },
     {
@@ -669,6 +727,7 @@
         "8",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:8"
     },
     {
@@ -681,6 +740,7 @@
         "9",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:9"
     },
     {
@@ -693,6 +753,7 @@
         "10",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:10"
     },
     {
@@ -705,6 +766,7 @@
         "j",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:J"
     },
     {
@@ -717,6 +779,7 @@
         "q",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:Q"
     },
     {
@@ -729,6 +792,7 @@
         "k",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:heart:K"
     },
     {
@@ -741,6 +805,7 @@
         "a",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:A"
     },
     {
@@ -753,6 +818,7 @@
         "2",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:2"
     },
     {
@@ -765,6 +831,7 @@
         "3",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:3"
     },
     {
@@ -777,6 +844,7 @@
         "4",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:4"
     },
     {
@@ -789,6 +857,7 @@
         "5",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:5"
     },
     {
@@ -801,6 +870,7 @@
         "6",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:6"
     },
     {
@@ -813,6 +883,7 @@
         "7",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:7"
     },
     {
@@ -825,6 +896,7 @@
         "8",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:8"
     },
     {
@@ -837,6 +909,7 @@
         "9",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:9"
     },
     {
@@ -849,6 +922,7 @@
         "10",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:10"
     },
     {
@@ -861,6 +935,7 @@
         "j",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:J"
     },
     {
@@ -873,6 +948,7 @@
         "q",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:Q"
     },
     {
@@ -885,6 +961,7 @@
         "k",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:diamond:K"
     },
     {
@@ -897,6 +974,7 @@
         "a",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:A"
     },
     {
@@ -909,6 +987,7 @@
         "2",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:2"
     },
     {
@@ -921,6 +1000,7 @@
         "3",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:3"
     },
     {
@@ -933,6 +1013,7 @@
         "4",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:4"
     },
     {
@@ -945,6 +1026,7 @@
         "5",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:5"
     },
     {
@@ -957,6 +1039,7 @@
         "6",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:6"
     },
     {
@@ -969,6 +1052,7 @@
         "7",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:7"
     },
     {
@@ -981,6 +1065,7 @@
         "8",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:8"
     },
     {
@@ -993,6 +1078,7 @@
         "9",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:9"
     },
     {
@@ -1005,6 +1091,7 @@
         "10",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:10"
     },
     {
@@ -1017,6 +1104,7 @@
         "j",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:J"
     },
     {
@@ -1029,6 +1117,7 @@
         "q",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:Q"
     },
     {
@@ -1041,6 +1130,7 @@
         "k",
         "blackjack"
       ],
+      "source": "procedural",
       "shape": "card:club:K"
     }
   ]

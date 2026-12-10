@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { assertRuntimeEnv, env } from '../src/config/env.js';
 import { connectDb, disconnectDb } from '../src/db/connection.js';
@@ -12,6 +12,7 @@ const API = 'https://discord.com/api/v10';
 const OUT_DIR = join(process.cwd(), 'assets', 'emojis', 'generated');
 const MANIFEST = join(process.cwd(), 'assets', 'emojis', 'manifest.json');
 const GENERATED = join(process.cwd(), 'assets', 'emojis', 'generated.json');
+const VENDOR_DIR = join(process.cwd(), 'assets', 'emojis', 'vendor', 'twemoji');
 
 interface AppEmoji {
   id: string;
@@ -62,7 +63,7 @@ async function main(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
   const rendered: { name: string; png: Buffer; sha256: string }[] = [];
   for (const spec of EMOJI_ASSETS) {
-    const png = renderEmojiPng(spec);
+    const png = spec.file ? await readFile(join(VENDOR_DIR, spec.file)) : renderEmojiPng(spec);
     await writeFile(join(OUT_DIR, `${spec.name}.png`), png);
     rendered.push({ name: spec.name, png, sha256: createHash('sha256').update(png).digest('hex') });
   }
@@ -72,12 +73,13 @@ async function main(): Promise<void> {
     `${JSON.stringify(
       {
         generatedAt: new Date().toISOString(),
-        note: 'Artwork is generated procedurally (see scripts/emoji/render.ts); no third-party asset is fetched.',
+        note: 'Slot symbols use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); all other artwork is generated procedurally by scripts/emoji/render.ts.',
         emojis: EMOJI_ASSETS.map((spec) => ({
           name: spec.name,
           unicode: spec.unicode,
           codepoint: codepoint(spec.unicode),
           keywords: spec.keywords,
+          source: spec.file ? 'twemoji' : 'procedural',
           shape: spec.shape,
         })),
       },
