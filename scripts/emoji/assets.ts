@@ -1,4 +1,5 @@
 import type { EmojiSpec, RGB } from './render.js';
+import { CARD_RANKS, CARD_SUITS, cardEmojiName, cardUnicode } from '../../src/ui/deck.js';
 
 export interface EmojiAssetSpec extends EmojiSpec {
   unicode: string;
@@ -26,6 +27,8 @@ const PALETTES: Record<string, Palette> = {
   slate: { bg: [hex('20222a'), hex('3a3f4b')], fg: hex('c7cdd8'), accent: hex('ffffff') },
   pink: { bg: [hex('3a0f2a'), hex('6b1a4a')], fg: hex('ff7ad9'), accent: hex('ffd6f2') },
   amber: { bg: [hex('3a220a'), hex('6b3f12')], fg: hex('ffb14d'), accent: hex('ffe3bd') },
+  card_black: { bg: [hex('20222a'), hex('3a3f4b')], fg: hex('f7f4ea'), accent: hex('1b1d24') },
+  card_red: { bg: [hex('3a0f14'), hex('6b1a22')], fg: hex('f7f4ea'), accent: hex('b3182a') },
 };
 
 interface Entry {
@@ -75,11 +78,15 @@ const ENTRIES: Entry[] = [
   { name: 'coin_heads', shape: 'coin_face', palette: 'gold', unicode: '🪙', keywords: ['coinflip', 'heads', 'coin'] },
   { name: 'coin_tails', shape: 'coin_star', palette: 'amber', unicode: '🟡', keywords: ['coinflip', 'tails', 'coin'] },
   { name: 'cards', shape: 'cards', palette: 'blue', unicode: '🎴', keywords: ['cards', 'hand', 'blackjack'] },
-  { name: 'card_a', shape: 'card_a', palette: 'gold', unicode: '🂡', keywords: ['ace', 'card', 'blackjack'] },
-  { name: 'card_k', shape: 'card_k', palette: 'violet', unicode: '🂮', keywords: ['king', 'card', 'blackjack'] },
-  { name: 'card_q', shape: 'card_q', palette: 'pink', unicode: '🂭', keywords: ['queen', 'card', 'blackjack'] },
-  { name: 'card_j', shape: 'card_j', palette: 'blue', unicode: '🂫', keywords: ['jack', 'card', 'blackjack'] },
-  { name: 'card_10', shape: 'card_ten', palette: 'green', unicode: '🂪', keywords: ['ten', 'card', 'blackjack'] },
+  ...CARD_SUITS.flatMap((suit) =>
+    CARD_RANKS.map((rank) => ({
+      name: cardEmojiName(suit, rank),
+      shape: `card:${suit}:${rank.toUpperCase()}`,
+      palette: suit === 'heart' || suit === 'diamond' ? 'card_red' : 'card_black',
+      unicode: cardUnicode(suit, rank),
+      keywords: ['card', suit, rank, 'blackjack'],
+    })),
+  ),
 ];
 
 export const EMOJI_ASSETS: EmojiAssetSpec[] = ENTRIES.map((entry) => {

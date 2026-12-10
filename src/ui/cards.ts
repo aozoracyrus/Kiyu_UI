@@ -10,6 +10,7 @@ import type { Locale } from '../config/defaults.js';
 import { t } from '../core/i18n.js';
 import { card, kv, progressBar, text, type CardPayload } from './cv2.js';
 import { buttonEmoji, emo, money } from './emoji.js';
+import { cardEmojiName, type CardRank } from './deck.js';
 import { Colors } from './theme.js';
 import { sanitizeUserText, truncate } from './sanitize.js';
 import type { SlotResult } from '../services/gambling/slots/engine.js';
@@ -193,27 +194,7 @@ export function coinflipCard(input: {
 }
 
 function cardLabel(card: BjCard, _locale: Locale): string {
-  const suitEmoji =
-    card.suit === 'spade'
-      ? emo('spade')
-      : card.suit === 'heart'
-        ? emo('heart')
-        : card.suit === 'diamond'
-          ? emo('diamond')
-          : emo('club');
-  const rankEmoji =
-    card.rank === 'A'
-      ? emo('card_a')
-      : card.rank === 'K'
-        ? emo('card_k')
-        : card.rank === 'Q'
-          ? emo('card_q')
-          : card.rank === 'J'
-            ? emo('card_j')
-            : card.rank === '10'
-              ? emo('card_10')
-              : null;
-  return rankEmoji ? `${rankEmoji}${suitEmoji}` : `${card.rank}${suitEmoji}`;
+  return emo(cardEmojiName(card.suit, card.rank.toLowerCase() as CardRank));
 }
 
 export function blackjackCard(input: {

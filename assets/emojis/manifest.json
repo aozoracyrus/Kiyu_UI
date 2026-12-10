@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T17:29:42.115Z",
+  "generatedAt": "2026-12-10T17:36:36.983Z",
   "note": "Artwork is generated procedurally (see scripts/emoji/render.ts); no third-party asset is fetched.",
   "emojis": [
     {
@@ -420,59 +420,628 @@
       "shape": "cards"
     },
     {
-      "name": "card_a",
+      "name": "card_spade_a",
       "unicode": "🂡",
       "codepoint": "1f0a1",
       "keywords": [
-        "ace",
         "card",
+        "spade",
+        "a",
         "blackjack"
       ],
-      "shape": "card_a"
+      "shape": "card:spade:A"
     },
     {
-      "name": "card_k",
-      "unicode": "🂮",
-      "codepoint": "1f0ae",
+      "name": "card_spade_2",
+      "unicode": "🂢",
+      "codepoint": "1f0a2",
       "keywords": [
-        "king",
         "card",
+        "spade",
+        "2",
         "blackjack"
       ],
-      "shape": "card_k"
+      "shape": "card:spade:2"
     },
     {
-      "name": "card_q",
-      "unicode": "🂭",
-      "codepoint": "1f0ad",
+      "name": "card_spade_3",
+      "unicode": "🂣",
+      "codepoint": "1f0a3",
       "keywords": [
-        "queen",
         "card",
+        "spade",
+        "3",
         "blackjack"
       ],
-      "shape": "card_q"
+      "shape": "card:spade:3"
     },
     {
-      "name": "card_j",
-      "unicode": "🂫",
-      "codepoint": "1f0ab",
+      "name": "card_spade_4",
+      "unicode": "🂤",
+      "codepoint": "1f0a4",
       "keywords": [
-        "jack",
         "card",
+        "spade",
+        "4",
         "blackjack"
       ],
-      "shape": "card_j"
+      "shape": "card:spade:4"
     },
     {
-      "name": "card_10",
+      "name": "card_spade_5",
+      "unicode": "🂥",
+      "codepoint": "1f0a5",
+      "keywords": [
+        "card",
+        "spade",
+        "5",
+        "blackjack"
+      ],
+      "shape": "card:spade:5"
+    },
+    {
+      "name": "card_spade_6",
+      "unicode": "🂦",
+      "codepoint": "1f0a6",
+      "keywords": [
+        "card",
+        "spade",
+        "6",
+        "blackjack"
+      ],
+      "shape": "card:spade:6"
+    },
+    {
+      "name": "card_spade_7",
+      "unicode": "🂧",
+      "codepoint": "1f0a7",
+      "keywords": [
+        "card",
+        "spade",
+        "7",
+        "blackjack"
+      ],
+      "shape": "card:spade:7"
+    },
+    {
+      "name": "card_spade_8",
+      "unicode": "🂨",
+      "codepoint": "1f0a8",
+      "keywords": [
+        "card",
+        "spade",
+        "8",
+        "blackjack"
+      ],
+      "shape": "card:spade:8"
+    },
+    {
+      "name": "card_spade_9",
+      "unicode": "🂩",
+      "codepoint": "1f0a9",
+      "keywords": [
+        "card",
+        "spade",
+        "9",
+        "blackjack"
+      ],
+      "shape": "card:spade:9"
+    },
+    {
+      "name": "card_spade_10",
       "unicode": "🂪",
       "codepoint": "1f0aa",
       "keywords": [
-        "ten",
         "card",
+        "spade",
+        "10",
         "blackjack"
       ],
-      "shape": "card_ten"
+      "shape": "card:spade:10"
+    },
+    {
+      "name": "card_spade_j",
+      "unicode": "🂫",
+      "codepoint": "1f0ab",
+      "keywords": [
+        "card",
+        "spade",
+        "j",
+        "blackjack"
+      ],
+      "shape": "card:spade:J"
+    },
+    {
+      "name": "card_spade_q",
+      "unicode": "🂭",
+      "codepoint": "1f0ad",
+      "keywords": [
+        "card",
+        "spade",
+        "q",
+        "blackjack"
+      ],
+      "shape": "card:spade:Q"
+    },
+    {
+      "name": "card_spade_k",
+      "unicode": "🂮",
+      "codepoint": "1f0ae",
+      "keywords": [
+        "card",
+        "spade",
+        "k",
+        "blackjack"
+      ],
+      "shape": "card:spade:K"
+    },
+    {
+      "name": "card_heart_a",
+      "unicode": "🂱",
+      "codepoint": "1f0b1",
+      "keywords": [
+        "card",
+        "heart",
+        "a",
+        "blackjack"
+      ],
+      "shape": "card:heart:A"
+    },
+    {
+      "name": "card_heart_2",
+      "unicode": "🂲",
+      "codepoint": "1f0b2",
+      "keywords": [
+        "card",
+        "heart",
+        "2",
+        "blackjack"
+      ],
+      "shape": "card:heart:2"
+    },
+    {
+      "name": "card_heart_3",
+      "unicode": "🂳",
+      "codepoint": "1f0b3",
+      "keywords": [
+        "card",
+        "heart",
+        "3",
+        "blackjack"
+      ],
+      "shape": "card:heart:3"
+    },
+    {
+      "name": "card_heart_4",
+      "unicode": "🂴",
+      "codepoint": "1f0b4",
+      "keywords": [
+        "card",
+        "heart",
+        "4",
+        "blackjack"
+      ],
+      "shape": "card:heart:4"
+    },
+    {
+      "name": "card_heart_5",
+      "unicode": "🂵",
+      "codepoint": "1f0b5",
+      "keywords": [
+        "card",
+        "heart",
+        "5",
+        "blackjack"
+      ],
+      "shape": "card:heart:5"
+    },
+    {
+      "name": "card_heart_6",
+      "unicode": "🂶",
+      "codepoint": "1f0b6",
+      "keywords": [
+        "card",
+        "heart",
+        "6",
+        "blackjack"
+      ],
+      "shape": "card:heart:6"
+    },
+    {
+      "name": "card_heart_7",
+      "unicode": "🂷",
+      "codepoint": "1f0b7",
+      "keywords": [
+        "card",
+        "heart",
+        "7",
+        "blackjack"
+      ],
+      "shape": "card:heart:7"
+    },
+    {
+      "name": "card_heart_8",
+      "unicode": "🂸",
+      "codepoint": "1f0b8",
+      "keywords": [
+        "card",
+        "heart",
+        "8",
+        "blackjack"
+      ],
+      "shape": "card:heart:8"
+    },
+    {
+      "name": "card_heart_9",
+      "unicode": "🂹",
+      "codepoint": "1f0b9",
+      "keywords": [
+        "card",
+        "heart",
+        "9",
+        "blackjack"
+      ],
+      "shape": "card:heart:9"
+    },
+    {
+      "name": "card_heart_10",
+      "unicode": "🂺",
+      "codepoint": "1f0ba",
+      "keywords": [
+        "card",
+        "heart",
+        "10",
+        "blackjack"
+      ],
+      "shape": "card:heart:10"
+    },
+    {
+      "name": "card_heart_j",
+      "unicode": "🂻",
+      "codepoint": "1f0bb",
+      "keywords": [
+        "card",
+        "heart",
+        "j",
+        "blackjack"
+      ],
+      "shape": "card:heart:J"
+    },
+    {
+      "name": "card_heart_q",
+      "unicode": "🂽",
+      "codepoint": "1f0bd",
+      "keywords": [
+        "card",
+        "heart",
+        "q",
+        "blackjack"
+      ],
+      "shape": "card:heart:Q"
+    },
+    {
+      "name": "card_heart_k",
+      "unicode": "🂾",
+      "codepoint": "1f0be",
+      "keywords": [
+        "card",
+        "heart",
+        "k",
+        "blackjack"
+      ],
+      "shape": "card:heart:K"
+    },
+    {
+      "name": "card_diamond_a",
+      "unicode": "🃁",
+      "codepoint": "1f0c1",
+      "keywords": [
+        "card",
+        "diamond",
+        "a",
+        "blackjack"
+      ],
+      "shape": "card:diamond:A"
+    },
+    {
+      "name": "card_diamond_2",
+      "unicode": "🃂",
+      "codepoint": "1f0c2",
+      "keywords": [
+        "card",
+        "diamond",
+        "2",
+        "blackjack"
+      ],
+      "shape": "card:diamond:2"
+    },
+    {
+      "name": "card_diamond_3",
+      "unicode": "🃃",
+      "codepoint": "1f0c3",
+      "keywords": [
+        "card",
+        "diamond",
+        "3",
+        "blackjack"
+      ],
+      "shape": "card:diamond:3"
+    },
+    {
+      "name": "card_diamond_4",
+      "unicode": "🃄",
+      "codepoint": "1f0c4",
+      "keywords": [
+        "card",
+        "diamond",
+        "4",
+        "blackjack"
+      ],
+      "shape": "card:diamond:4"
+    },
+    {
+      "name": "card_diamond_5",
+      "unicode": "🃅",
+      "codepoint": "1f0c5",
+      "keywords": [
+        "card",
+        "diamond",
+        "5",
+        "blackjack"
+      ],
+      "shape": "card:diamond:5"
+    },
+    {
+      "name": "card_diamond_6",
+      "unicode": "🃆",
+      "codepoint": "1f0c6",
+      "keywords": [
+        "card",
+        "diamond",
+        "6",
+        "blackjack"
+      ],
+      "shape": "card:diamond:6"
+    },
+    {
+      "name": "card_diamond_7",
+      "unicode": "🃇",
+      "codepoint": "1f0c7",
+      "keywords": [
+        "card",
+        "diamond",
+        "7",
+        "blackjack"
+      ],
+      "shape": "card:diamond:7"
+    },
+    {
+      "name": "card_diamond_8",
+      "unicode": "🃈",
+      "codepoint": "1f0c8",
+      "keywords": [
+        "card",
+        "diamond",
+        "8",
+        "blackjack"
+      ],
+      "shape": "card:diamond:8"
+    },
+    {
+      "name": "card_diamond_9",
+      "unicode": "🃉",
+      "codepoint": "1f0c9",
+      "keywords": [
+        "card",
+        "diamond",
+        "9",
+        "blackjack"
+      ],
+      "shape": "card:diamond:9"
+    },
+    {
+      "name": "card_diamond_10",
+      "unicode": "🃊",
+      "codepoint": "1f0ca",
+      "keywords": [
+        "card",
+        "diamond",
+        "10",
+        "blackjack"
+      ],
+      "shape": "card:diamond:10"
+    },
+    {
+      "name": "card_diamond_j",
+      "unicode": "🃋",
+      "codepoint": "1f0cb",
+      "keywords": [
+        "card",
+        "diamond",
+        "j",
+        "blackjack"
+      ],
+      "shape": "card:diamond:J"
+    },
+    {
+      "name": "card_diamond_q",
+      "unicode": "🃍",
+      "codepoint": "1f0cd",
+      "keywords": [
+        "card",
+        "diamond",
+        "q",
+        "blackjack"
+      ],
+      "shape": "card:diamond:Q"
+    },
+    {
+      "name": "card_diamond_k",
+      "unicode": "🃎",
+      "codepoint": "1f0ce",
+      "keywords": [
+        "card",
+        "diamond",
+        "k",
+        "blackjack"
+      ],
+      "shape": "card:diamond:K"
+    },
+    {
+      "name": "card_club_a",
+      "unicode": "🃑",
+      "codepoint": "1f0d1",
+      "keywords": [
+        "card",
+        "club",
+        "a",
+        "blackjack"
+      ],
+      "shape": "card:club:A"
+    },
+    {
+      "name": "card_club_2",
+      "unicode": "🃒",
+      "codepoint": "1f0d2",
+      "keywords": [
+        "card",
+        "club",
+        "2",
+        "blackjack"
+      ],
+      "shape": "card:club:2"
+    },
+    {
+      "name": "card_club_3",
+      "unicode": "🃓",
+      "codepoint": "1f0d3",
+      "keywords": [
+        "card",
+        "club",
+        "3",
+        "blackjack"
+      ],
+      "shape": "card:club:3"
+    },
+    {
+      "name": "card_club_4",
+      "unicode": "🃔",
+      "codepoint": "1f0d4",
+      "keywords": [
+        "card",
+        "club",
+        "4",
+        "blackjack"
+      ],
+      "shape": "card:club:4"
+    },
+    {
+      "name": "card_club_5",
+      "unicode": "🃕",
+      "codepoint": "1f0d5",
+      "keywords": [
+        "card",
+        "club",
+        "5",
+        "blackjack"
+      ],
+      "shape": "card:club:5"
+    },
+    {
+      "name": "card_club_6",
+      "unicode": "🃖",
+      "codepoint": "1f0d6",
+      "keywords": [
+        "card",
+        "club",
+        "6",
+        "blackjack"
+      ],
+      "shape": "card:club:6"
+    },
+    {
+      "name": "card_club_7",
+      "unicode": "🃗",
+      "codepoint": "1f0d7",
+      "keywords": [
+        "card",
+        "club",
+        "7",
+        "blackjack"
+      ],
+      "shape": "card:club:7"
+    },
+    {
+      "name": "card_club_8",
+      "unicode": "🃘",
+      "codepoint": "1f0d8",
+      "keywords": [
+        "card",
+        "club",
+        "8",
+        "blackjack"
+      ],
+      "shape": "card:club:8"
+    },
+    {
+      "name": "card_club_9",
+      "unicode": "🃙",
+      "codepoint": "1f0d9",
+      "keywords": [
+        "card",
+        "club",
+        "9",
+        "blackjack"
+      ],
+      "shape": "card:club:9"
+    },
+    {
+      "name": "card_club_10",
+      "unicode": "🃚",
+      "codepoint": "1f0da",
+      "keywords": [
+        "card",
+        "club",
+        "10",
+        "blackjack"
+      ],
+      "shape": "card:club:10"
+    },
+    {
+      "name": "card_club_j",
+      "unicode": "🃛",
+      "codepoint": "1f0db",
+      "keywords": [
+        "card",
+        "club",
+        "j",
+        "blackjack"
+      ],
+      "shape": "card:club:J"
+    },
+    {
+      "name": "card_club_q",
+      "unicode": "🃝",
+      "codepoint": "1f0dd",
+      "keywords": [
+        "card",
+        "club",
+        "q",
+        "blackjack"
+      ],
+      "shape": "card:club:Q"
+    },
+    {
+      "name": "card_club_k",
+      "unicode": "🃞",
+      "codepoint": "1f0de",
+      "keywords": [
+        "card",
+        "club",
+        "k",
+        "blackjack"
+      ],
+      "shape": "card:club:K"
     }
   ]
 }

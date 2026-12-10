@@ -81,6 +81,78 @@ const roundedBox = (hw: number, hh: number, radius: number): Predicate => (x, y)
   return dx * dx + dy * dy <= radius * radius;
 };
 
+const FONT: Record<string, readonly string[]> = {
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  '2': ['01110', '10001', '00001', '00010', '00100', '01000', '11111'],
+  '3': ['11111', '00010', '00100', '00010', '00001', '10001', '01110'],
+  '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+  '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+  '6': ['00110', '01000', '10000', '11110', '10001', '10001', '01110'],
+  '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+  '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
+  '0': ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  J: ['00111', '00010', '00010', '00010', '00010', '10010', '01100'],
+  Q: ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+};
+
+function glyph(ch: string, x0: number, y0: number, w: number, h: number): Predicate {
+  const rows = FONT[ch];
+  if (!rows) return () => false;
+  return (x, y) => {
+    const gx = Math.floor(((x - x0) / w) * 5);
+    const gy = Math.floor(((y - y0) / h) * 7);
+    if (gx < 0 || gx > 4 || gy < 0 || gy > 6) return false;
+    return rows[gy]![gx] === '1';
+  };
+}
+
+function rankMark(rank: string): Predicate {
+  if (rank === '10') {
+    return union(glyph('1', -0.3, -0.44, 0.1, 0.26), glyph('0', -0.19, -0.44, 0.1, 0.26));
+  }
+  return glyph(rank, -0.3, -0.44, 0.16, 0.26);
+}
+
+function suitPip(suit: string): Predicate {
+  const scaled = (art: Predicate, scale: number, dy: number): Predicate => (x, y) =>
+    art(x / scale, (y - dy) / scale);
+  if (suit === 'heart') {
+    return scaled(
+      union(disc(-0.2, -0.16, 0.26), disc(0.2, -0.16, 0.26), triangle([-0.46, -0.05], [0.46, -0.05], [0, 0.55])),
+      0.62,
+      0.16,
+    );
+  }
+  if (suit === 'diamond') {
+    return scaled((x, y) => Math.abs(x) + Math.abs(y) <= 0.6, 0.64, 0.16);
+  }
+  if (suit === 'club') {
+    return scaled(
+      union(
+        disc(0, -0.2, 0.24),
+        disc(-0.26, 0.14, 0.24),
+        disc(0.26, 0.14, 0.24),
+        box(0, 0.4, 0.08, 0.2, 0.03),
+      ),
+      0.62,
+      0.16,
+    );
+  }
+  return scaled(
+    union(
+      disc(-0.2, 0.14, 0.26),
+      disc(0.2, 0.14, 0.26),
+      triangle([-0.46, 0.03], [0.46, 0.03], [0, -0.55]),
+      box(0, 0.4, 0.08, 0.2, 0.03),
+    ),
+    0.62,
+    0.16,
+  );
+}
+
 export interface ShapeArt {
   fg: Predicate;
   accent?: Predicate;
@@ -334,8 +406,13 @@ export function shapeArt(shape: string): ShapeArt {
       }
       return { fg: roundedBox(0.36, 0.5, 0.1), accent: union(...dots) };
     }
-    default:
+    default: {
+      if (shape.startsWith('card:')) {
+        const [, suit = 'spade', rank = 'A'] = shape.split(':');
+        return { fg: roundedBox(0.36, 0.5, 0.1), accent: union(rankMark(rank), suitPip(suit)) };
+      }
       return { fg: roundedBox(0.46, 0.46, 0.12) };
+    }
   }
 }
 

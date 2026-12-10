@@ -33,8 +33,8 @@ Spec: `text.txt` (MASTER BUILD SPECIFICATION v2). Bot name: **Kiyu UI**. Currenc
 | Build | `npx tsc -p tsconfig.json` | ✅ emits `dist/src/index.js` |
 | Lint | `npx eslint .` | ✅ 0 problems |
 | Tests | `npx vitest run` | ✅ 59 passing across 9 files |
-| Emoji render | `npx tsx scripts/sync-emojis.ts --dry-run` | ✅ 43 PNGs + manifest |
-| PNG validity | structural check (signature/CRC/IDAT size) | ✅ 43/43 valid |
+| Emoji render | `npx tsx scripts/sync-emojis.ts --dry-run` | ✅ 90 PNGs + manifest |
+| PNG validity | structural check (signature/CRC/IDAT size) | ✅ 90/90 valid |
 | Startup guard | `node dist/src/index.js` without secrets | ✅ clear "Missing required environment variables" fatal, exit 1 |
 | Plain-text sends | grep for string args to send/reply/edit | ✅ none |
 | Classic embeds | scope test | ✅ none |

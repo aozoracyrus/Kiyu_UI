@@ -1,3 +1,11 @@
+import {
+  CARD_RANKS,
+  CARD_SUITS,
+  cardEmojiName,
+  cardUnicode,
+  type CardEmojiName,
+} from './deck.js';
+
 export const Colors = {
   ai: 0x5865f2,
   economy: 0xf1c40f,
@@ -9,7 +17,7 @@ export const Colors = {
   error: 0xed4245,
 } as const;
 
-export const EmojiNames = [
+const BASE_EMOJI_NAMES = [
   'kcoin',
   'money_bag',
   'money_wings',
@@ -48,60 +56,66 @@ export const EmojiNames = [
   'coin_heads',
   'coin_tails',
   'cards',
-  'card_a',
-  'card_k',
-  'card_q',
-  'card_j',
-  'card_10',
 ] as const;
 
-export type EmojiName = (typeof EmojiNames)[number];
+export type BaseEmojiName = (typeof BASE_EMOJI_NAMES)[number];
+export type EmojiName = BaseEmojiName | CardEmojiName;
 
-/** Unicode fallbacks — used whenever an application emoji is unavailable. */
+export const EmojiNames: readonly EmojiName[] = [
+  ...BASE_EMOJI_NAMES,
+  ...CARD_SUITS.flatMap((suit) => CARD_RANKS.map((rank) => cardEmojiName(suit, rank))),
+];
+
+const BASE_FALLBACK: Record<BaseEmojiName, string> = {
+  kcoin: '\u{1FA99}',
+  money_bag: '\u{1F4B0}',
+  money_wings: '\u{1F4B8}',
+  slot_machine: '\u{1F3B0}',
+  cherry: '\u{1F352}',
+  lemon: '\u{1F34B}',
+  orange: '\u{1F34A}',
+  watermelon: '\u{1F349}',
+  bell: '\u{1F514}',
+  star: '\u{2B50}',
+  gem: '\u{1F48E}',
+  seven: '7\u{FE0F}\u{20E3}',
+  spade: '\u{2660}\u{FE0F}',
+  heart: '\u{2665}\u{FE0F}',
+  diamond: '\u{2666}\u{FE0F}',
+  club: '\u{2663}\u{FE0F}',
+  card_back: '\u{1F0B2}',
+  joker: '\u{1F0CF}',
+  trophy: '\u{1F3C6}',
+  medal_gold: '\u{1F947}',
+  medal_silver: '\u{1F948}',
+  medal_bronze: '\u{1F949}',
+  hourglass: '\u{231B}',
+  battery: '\u{1F50B}',
+  robot: '\u{1F916}',
+  hammer: '\u{1F528}',
+  lock: '\u{1F512}',
+  tada: '\u{1F389}',
+  warning: '\u{26A0}\u{FE0F}',
+  wrench: '\u{1F527}',
+  scissors: '\u{2702}\u{FE0F}',
+  chart: '\u{1F4C8}',
+  check: '\u{2705}',
+  cross: '\u{274C}',
+  dice: '\u{1F3B2}',
+  coin_heads: '\u{1FA99}',
+  coin_tails: '\u{1F7E1}',
+  cards: '\u{1F0CF}',
+};
+
+const CARD_FALLBACK = Object.fromEntries(
+  CARD_SUITS.flatMap((suit) =>
+    CARD_RANKS.map((rank) => [cardEmojiName(suit, rank), cardUnicode(suit, rank)]),
+  ),
+) as Record<CardEmojiName, string>;
+
 export const UNICODE_FALLBACK: Record<EmojiName, string> = {
-  kcoin: '🪙',
-  money_bag: '💰',
-  money_wings: '💸',
-  slot_machine: '🎰',
-  cherry: '🍒',
-  lemon: '🍋',
-  orange: '🍊',
-  watermelon: '🍉',
-  bell: '🔔',
-  star: '⭐',
-  gem: '💎',
-  seven: '7️⃣',
-  spade: '♠️',
-  heart: '♥️',
-  diamond: '♦️',
-  club: '♣️',
-  card_back: '🎴',
-  joker: '🃏',
-  trophy: '🏆',
-  medal_gold: '🥇',
-  medal_silver: '🥈',
-  medal_bronze: '🥉',
-  hourglass: '⏳',
-  battery: '🔋',
-  robot: '🤖',
-  hammer: '🔨',
-  lock: '🔒',
-  tada: '🎉',
-  warning: '⚠️',
-  wrench: '🔧',
-  scissors: '✂️',
-  chart: '📈',
-  check: '✅',
-  cross: '❌',
-  coin_heads: '🪙',
-  coin_tails: '🟡',
-  cards: '🎴',
-  card_a: '🂡',
-  card_k: '🂮',
-  card_q: '🂭',
-  card_j: '🂫',
-  card_10: '🂪',
-  dice: '🎲',
+  ...BASE_FALLBACK,
+  ...CARD_FALLBACK,
 };
 
 export const BRAND = 'Kiyu UI';
