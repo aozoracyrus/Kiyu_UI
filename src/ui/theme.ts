@@ -45,6 +45,14 @@ export const EmojiNames = [
   'check',
   'cross',
   'dice',
+  'coin_heads',
+  'coin_tails',
+  'cards',
+  'card_a',
+  'card_k',
+  'card_q',
+  'card_j',
+  'card_10',
 ] as const;
 
 export type EmojiName = (typeof EmojiNames)[number];
@@ -85,6 +93,14 @@ export const UNICODE_FALLBACK: Record<EmojiName, string> = {
   chart: '📈',
   check: '✅',
   cross: '❌',
+  coin_heads: '🪙',
+  coin_tails: '🟡',
+  cards: '🎴',
+  card_a: '🂡',
+  card_k: '🂮',
+  card_q: '🂭',
+  card_j: '🂫',
+  card_10: '🂪',
   dice: '🎲',
 };
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T17:11:38.510Z",
+  "generatedAt": "2026-12-10T17:29:42.115Z",
   "note": "Artwork is generated procedurally (see scripts/emoji/render.ts); no third-party asset is fetched.",
   "emojis": [
     {
@@ -385,6 +385,94 @@
         "coinflip"
       ],
       "shape": "dice"
+    },
+    {
+      "name": "coin_heads",
+      "unicode": "🪙",
+      "codepoint": "1fa99",
+      "keywords": [
+        "coinflip",
+        "heads",
+        "coin"
+      ],
+      "shape": "coin_face"
+    },
+    {
+      "name": "coin_tails",
+      "unicode": "🟡",
+      "codepoint": "1f7e1",
+      "keywords": [
+        "coinflip",
+        "tails",
+        "coin"
+      ],
+      "shape": "coin_star"
+    },
+    {
+      "name": "cards",
+      "unicode": "🎴",
+      "codepoint": "1f3b4",
+      "keywords": [
+        "cards",
+        "hand",
+        "blackjack"
+      ],
+      "shape": "cards"
+    },
+    {
+      "name": "card_a",
+      "unicode": "🂡",
+      "codepoint": "1f0a1",
+      "keywords": [
+        "ace",
+        "card",
+        "blackjack"
+      ],
+      "shape": "card_a"
+    },
+    {
+      "name": "card_k",
+      "unicode": "🂮",
+      "codepoint": "1f0ae",
+      "keywords": [
+        "king",
+        "card",
+        "blackjack"
+      ],
+      "shape": "card_k"
+    },
+    {
+      "name": "card_q",
+      "unicode": "🂭",
+      "codepoint": "1f0ad",
+      "keywords": [
+        "queen",
+        "card",
+        "blackjack"
+      ],
+      "shape": "card_q"
+    },
+    {
+      "name": "card_j",
+      "unicode": "🂫",
+      "codepoint": "1f0ab",
+      "keywords": [
+        "jack",
+        "card",
+        "blackjack"
+      ],
+      "shape": "card_j"
+    },
+    {
+      "name": "card_10",
+      "unicode": "🂪",
+      "codepoint": "1f0aa",
+      "keywords": [
+        "ten",
+        "card",
+        "blackjack"
+      ],
+      "shape": "card_ten"
     }
   ]
 }

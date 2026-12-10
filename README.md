@@ -25,7 +25,7 @@ Every response is a **Components V2** card. There is **no web dashboard** and **
 | Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
 | Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
 | i18n | Vietnamese + English, per-guild locale, all copy in `locales/*.json` |
-| Emoji | 35 procedurally generated application emojis, synced to the bot application, unicode fallback |
+| Emoji | 43 procedurally generated application emojis, synced to the bot application, unicode fallback |
 
 ---
 

@@ -284,6 +284,56 @@ export function shapeArt(shape: string): ShapeArt {
       };
     case 'joker':
       return { fg: roundedBox(0.36, 0.5, 0.1), accent: star(5, 0.24, 0.1) };
+    case 'coin_face':
+      return {
+        fg: union(ring(0, 0, 0.52, 0.1), disc(0, 0, 0.34)),
+        accent: union(disc(-0.12, -0.08, 0.05), disc(0.12, -0.08, 0.05), segment(-0.12, 0.08, 0.12, 0.08, 0.05)),
+      };
+    case 'coin_star':
+      return { fg: union(ring(0, 0, 0.52, 0.1), disc(0, 0, 0.34)), accent: star(5, 0.2, 0.08) };
+    case 'cards': {
+      const at = (dx: number, angle: number): Predicate => {
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+        return (x, y) => {
+          const rx = (x - dx) * c + y * s;
+          const ry = -(x - dx) * s + y * c;
+          return roundedBox(0.2, 0.32, 0.05)(rx, ry);
+        };
+      };
+      return { fg: union(at(-0.24, -0.3), at(0.24, 0.3), at(0, 0)), accent: at(0, 0) };
+    }
+    case 'card_a':
+      return {
+        fg: roundedBox(0.36, 0.5, 0.1),
+        accent: union(
+          disc(-0.09, 0.02, 0.1),
+          disc(0.09, 0.02, 0.1),
+          triangle([-0.18, -0.03], [0.18, -0.03], [0, 0.2]),
+          box(0, 0.15, 0.035, 0.07, 0.01),
+        ),
+      };
+    case 'card_k':
+      return {
+        fg: roundedBox(0.36, 0.5, 0.1),
+        accent: union(
+          box(0, 0.12, 0.2, 0.07, 0.02),
+          triangle([-0.2, 0.06], [-0.06, 0.06], [-0.13, -0.12]),
+          triangle([-0.06, 0.06], [0.06, 0.06], [0, -0.16]),
+          triangle([0.06, 0.06], [0.2, 0.06], [0.13, -0.12]),
+        ),
+      };
+    case 'card_q':
+      return { fg: roundedBox(0.36, 0.5, 0.1), accent: ring(0, 0.02, 0.16, 0.05) };
+    case 'card_j':
+      return { fg: roundedBox(0.36, 0.5, 0.1), accent: star(5, 0.18, 0.08) };
+    case 'card_ten': {
+      const dots: Predicate[] = [];
+      for (const y of [-0.26, -0.13, 0, 0.13, 0.26]) {
+        dots.push(disc(-0.13, y, 0.045), disc(0.13, y, 0.045));
+      }
+      return { fg: roundedBox(0.36, 0.5, 0.1), accent: union(...dots) };
+    }
     default:
       return { fg: roundedBox(0.46, 0.46, 0.12) };
   }
