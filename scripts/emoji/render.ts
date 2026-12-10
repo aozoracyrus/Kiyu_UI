@@ -156,6 +156,8 @@ function suitPip(suit: string): Predicate {
 export interface ShapeArt {
   fg: Predicate;
   accent?: Predicate;
+  /** Overrides the default rounded tile; return false for transparent pixels. */
+  tile?: Predicate;
 }
 
 export function shapeArt(shape: string): ShapeArt {
@@ -409,7 +411,8 @@ export function shapeArt(shape: string): ShapeArt {
     default: {
       if (shape.startsWith('card:')) {
         const [, suit = 'spade', rank = 'A'] = shape.split(':');
-        return { fg: roundedBox(0.36, 0.5, 0.1), accent: union(rankMark(rank), suitPip(suit)) };
+        const face = roundedBox(0.42, 0.58, 0.1);
+        return { tile: face, fg: face, accent: union(rankMark(rank), suitPip(suit)) };
       }
       return { fg: roundedBox(0.46, 0.46, 0.12) };
     }
@@ -428,7 +431,7 @@ export function renderEmojiPng(spec: EmojiSpec, size = 128): Buffer {
   const art = shapeArt(spec.shape);
   const out = Buffer.alloc(size * size * 4);
   const ss = 3;
-  const tile = roundedBox(0.94, 0.94, 0.26);
+  const tile = art.tile ?? roundedBox(0.94, 0.94, 0.26);
 
   for (let py = 0; py < size; py++) {
     for (let px = 0; px < size; px++) {
