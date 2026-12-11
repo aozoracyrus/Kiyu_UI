@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Kiyu UI — a Discord bot: leveling + moderation + gambling-only kcoin economy + Gemini AI.",
+  "description": "Kiyu UI \u2014 a Discord bot: leveling + moderation + gambling-only kcoin economy + Gemini AI.",
   "engines": {
     "node": ">=20"
   },
@@ -11,6 +11,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/src/index.js",
+    "prestart": "npm run build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
