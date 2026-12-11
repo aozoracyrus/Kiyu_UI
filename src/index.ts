@@ -1,6 +1,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GatewayIntentBits, Options, Partials } from 'discord.js';
+import { DEFAULT_AI_MODEL, isLegacyModel } from './config/aiModels.js';
 import { assertRuntimeEnv, env } from './config/env.js';
 import { KiyuClient } from './client.js';
 import { connectDb, disconnectDb } from './db/connection.js';
@@ -45,7 +46,13 @@ async function main(): Promise<void> {
     client.commands.set(command.data.name, command);
   }
   await loadEvents(join(root, 'events'), client);
-  logger.info({ commands: client.commands.size, model: env.GEMINI_MODEL }, 'modules loaded');
+  if (isLegacyModel(env.GEMINI_MODEL)) {
+    logger.warn({ model: env.GEMINI_MODEL, fallback: DEFAULT_AI_MODEL }, 'legacy Gemini model configured');
+  }
+  logger.info(
+    { commands: client.commands.size, model: env.GEMINI_MODEL, ai: env.AI_ENABLED },
+    'modules loaded',
+  );
 
   const housekeeping = setInterval(() => {
     client.cooldowns.prune();

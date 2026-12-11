@@ -68,6 +68,11 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
   opt in through `CardOptions.mentions` (added to `src/ui/cv2.ts`); everything else stays `parse: []`.
   Commands defer ephemeral (`deferReply({ flags: MessageFlags.Ephemeral })`) and then `editReply` a
   `card()` payload, because the ephemeral flag cannot be re-sent on edit.
+- Gemini models: `src/config/aiModels.ts` holds the free-tier catalog (`AI_MODELS`), `DEFAULT_AI_MODEL`
+  (`gemini-3.8-flash`) and `resolveModel(guildModel, envModel)`. Retired `gemini-1.*`/`gemini-2.*` ids fall
+  back to the default, so a stale `GEMINI_MODEL` never breaks replies. `ai.model` in the guild config is a
+  nullable id set by `/ai model` (`default` clears it); the router resolves once and passes the id into
+  `generate()` and the card footer.
 - Metrics: `src/core/metrics.ts` counts commands/AI replies per UTC day for `/stats`.
 
 ## Conventions / gotchas

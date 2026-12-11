@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { DEFAULT_AI_MODEL } from './aiModels.js';
 
 dotenv.config();
 
@@ -20,7 +21,7 @@ const EnvSchema = z.object({
   MONGODB_URI: z.string().default('mongodb://127.0.0.1:27017/kiyui'),
 
   GEMINI_API_KEY: z.string().default(''),
-  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().default(DEFAULT_AI_MODEL),
   AI_ENABLED: boolFromString,
   AI_GLOBAL_DAILY_TOKEN_BUDGET: z.coerce.number().int().positive().default(1_000_000),
 

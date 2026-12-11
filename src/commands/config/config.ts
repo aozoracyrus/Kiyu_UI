@@ -8,6 +8,8 @@ import { card, kv } from '../../ui/cv2.js';
 import { emo, money } from '../../ui/emoji.js';
 import { Colors } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
+import { resolveModel } from '../../config/aiModels.js';
+import { env } from '../../config/env.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
 
@@ -171,6 +173,7 @@ export default {
           lines: [
             kv(t(locale, 'config.locale'), config.locale),
             kv(t(locale, 'config.aiEnabled'), String(config.ai.enabled)),
+            kv(t(locale, 'ai.stats.model'), resolveModel(config.ai.model, env.GEMINI_MODEL)),
             kv(t(locale, 'config.xpRange'), `${L.xpMin} - ${L.xpMax}`),
             kv(t(locale, 'config.cooldown'), `${L.cooldownSeconds}s`),
             kv(t(locale, 'config.betRange'), `${config.economy.minBet} - ${config.economy.maxBet}`),

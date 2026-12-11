@@ -21,7 +21,7 @@ Every response is a **Components V2** card. There is **no web dashboard** and **
 | Moderation | `/warn`, `/warnings`, `/delwarn`, `/kick`, `/ban`, `/unban`, `/timeout`, `/untimeout`, `/purge`, `/lock`, `/unlock`, `/slowmode`, `/case`, mod-log cards, DM notices, hierarchy checks |
 | Economy | `/balance`, `/daily` (streak), `/give` (tax + confirmation), `/leaderboard`, `/profile`, kcoin drops in active chat |
 | Gambling | `/slots` (3 reels, animated GIF), `/coinflip` (spinning-coin GIF), `/blackjack` (buttons, 3:2 naturals, 90s idle timeout, restart refunds) |
-| AI | Gemini 2.5 Flash, per-user/per-guild/global quotas, cooldown, inflight guard, conversation memory with TTL, circuit breaker, `/ai enable`, `/ai channel`, `/ai persona`, `/ai budget`, `/ai reset`, `/ai stats` |
+| AI | Gemini 3.8 Flash by default (free tier), per-server model switch via `/ai model` (3.8 / 3.6 / 3.5 Flash-Lite / 3.1 Flash-Lite / Gemini 4 Hydrogen, plus any custom id), per-user/per-guild/global quotas, cooldown, inflight guard, conversation memory with TTL, circuit breaker, `/ai enable`, `/ai channel`, `/ai persona`, `/ai budget`, `/ai reset`, `/ai stats` |
 | Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
 | Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
 | Giveaways | `/giveaway create` (prize, duration, winners, channel), entry button with join/leave toggle, live entry count, `/giveaway end`, `/giveaway reroll`, `/giveaway list`; timers resume after a restart |
@@ -107,7 +107,7 @@ DEV_GUILD_ID=            # optional: instant guild-scoped command deploy
 MONGODB_URI=mongodb://127.0.0.1:27017/kiyui
 
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.8-flash   # free-tier default; /ai model overrides per server
 AI_ENABLED=true
 AI_GLOBAL_DAILY_TOKEN_BUDGET=1000000
 
@@ -182,7 +182,7 @@ Moderation:
 
 AI:
 
-- `/ai enable`, `/ai channel`, `/ai persona`, `/ai budget`, `/ai reset`, `/ai stats`
+- `/ai enable`, `/ai channel`, `/ai persona`, `/ai model`, `/ai budget`, `/ai reset`, `/ai stats`
 
 Configuration and utility:
 

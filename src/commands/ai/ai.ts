@@ -1,6 +1,7 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { getConfig, updateConfig } from '../../db/repositories/guildConfigRepo.js';
 import { ENV_CEILINGS } from '../../config/defaults.js';
+import { AI_MODELS, checkModelId, modelLabel, resolveModel } from '../../config/aiModels.js';
 import { env } from '../../config/env.js';
 import * as budget from '../../services/ai/budget.js';
 import { reset } from '../../services/ai/conversation.js';
@@ -49,6 +50,23 @@ export default {
     )
     .addSubcommand((s) =>
       s
+        .setName('model')
+        .setDescription('Pick the Gemini model for this server')
+        .addStringOption((o) =>
+          o
+            .setName('model')
+            .setDescription('Free-tier model, or default')
+            .addChoices(
+              ...AI_MODELS.map((m) => ({ name: `${m.label} - ${m.note}`.slice(0, 100), value: m.id })),
+              { name: 'Default (gemini-3.8-flash)', value: 'default' },
+            ),
+        )
+        .addStringOption((o) =>
+          o.setName('custom').setDescription('Any other model id (newer releases)').setMaxLength(64),
+        ),
+    )
+    .addSubcommand((s) =>
+      s
         .setName('budget')
         .setDescription('Set daily request caps')
         .addIntegerOption((o) => o.setName('per_user').setDescription('Per-user daily requests').setMinValue(1))
@@ -81,7 +99,7 @@ export default {
         aiStatsCard({
           locale,
           ...snap,
-          model: env.GEMINI_MODEL,
+          model: resolveModel(config.ai.model, env.GEMINI_MODEL),
           breakerOpen: breakerOpen(),
         }),
       );
@@ -125,6 +143,32 @@ export default {
           title: `${emo('robot')} ${t(locale, 'ai.config.title')}`,
           color: Colors.ai,
           lines: [kv(t(locale, 'ai.config.persona'), text || t(locale, 'common.none'))],
+        }),
+      );
+      return;
+    }
+
+    if (sub === 'model') {
+      const custom = interaction.options.getString('custom')?.trim() ?? '';
+      const picked = interaction.options.getString('model') ?? '';
+      const raw = (custom || picked).toLowerCase();
+      if (!raw) throw new UserError('ai.model.required');
+      const value = raw === 'default' ? null : raw;
+      if (value) {
+        const check = checkModelId(value);
+        if (check === 'invalid') throw new UserError('ai.model.invalid');
+        if (check === 'legacy') throw new UserError('ai.model.legacy', { model: value });
+      }
+      await updateConfig(guildId, { 'ai.model': value });
+      const model = resolveModel(value, env.GEMINI_MODEL);
+      await interaction.editReply(
+        card({
+          title: `${emo('robot')} ${t(locale, 'ai.config.title')}`,
+          color: Colors.ai,
+          lines: [
+            kv(t(locale, 'ai.config.model'), modelLabel(model)),
+            kv(t(locale, 'ai.stats.model'), model),
+          ],
         }),
       );
       return;

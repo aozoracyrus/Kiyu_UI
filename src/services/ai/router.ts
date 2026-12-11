@@ -1,4 +1,5 @@
 import type { Message } from 'discord.js';
+import { resolveModel } from '../../config/aiModels.js';
 import { env } from '../../config/env.js';
 import { LIMITS } from '../../config/defaults.js';
 import { getConfig } from '../../db/repositories/guildConfigRepo.js';
@@ -21,12 +22,12 @@ import { buildSystemPrompt } from './prompt.js';
 const inflight = new Set<string>();
 const queue = new KeyedQueue();
 
-function aiCard(chunk: string, locale: 'vi' | 'en'): CardPayload {
+function aiCard(chunk: string, locale: 'vi' | 'en', model: string): CardPayload {
   return card({
     title: `${emo('robot')} Kiyu UI AI`,
     color: Colors.ai,
     lines: [chunk],
-    footer: t(locale, 'ai.card.footer', { model: env.GEMINI_MODEL }),
+    footer: t(locale, 'ai.card.footer', { model }),
   });
 }
 
@@ -78,6 +79,7 @@ export async function routeMessage(
   const config = await getConfig(message.guildId);
   const cfg = config.ai;
   const locale = config.locale;
+  const model = resolveModel(cfg.model, env.GEMINI_MODEL);
   if (!cfg.enabled) return;
 
   const isAiChannel = cfg.channelId !== null && cfg.channelId === message.channelId;
@@ -130,6 +132,7 @@ export async function routeMessage(
       );
       const system = buildSystemPrompt(message.guild?.name ?? 'Discord', cfg.persona);
       const result = await generate({
+        model,
         system,
         history,
         userText: text,
@@ -163,12 +166,12 @@ export async function routeMessage(
       const first = safeChunks[0];
       if (!first) return;
       await message.reply({
-        ...aiCard(first, locale),
+        ...aiCard(first, locale, model),
         allowedMentions: { parse: [], repliedUser: true },
       });
       recordAiReply();
       for (const chunk of safeChunks.slice(1)) {
-        if (message.channel.isSendable()) await message.channel.send(aiCard(chunk, locale));
+        if (message.channel.isSendable()) await message.channel.send(aiCard(chunk, locale, model));
       }
     });
   } catch (err) {

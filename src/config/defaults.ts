@@ -17,6 +17,7 @@ export interface GuildConfigShape {
     enabled: boolean;
     channelId: string | null;
     persona: string | null;
+    model: string | null;
     perUserDailyRequests: number;
     perGuildDailyRequests: number;
     maxInputChars: number;
@@ -64,6 +65,7 @@ export const DEFAULTS: Omit<GuildConfigShape, 'guildId'> = {
     enabled: true,
     channelId: null,
     persona: null,
+    model: null,
     perUserDailyRequests: 50,
     perGuildDailyRequests: 300,
     maxInputChars: 1500,

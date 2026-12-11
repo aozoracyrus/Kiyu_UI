@@ -4,6 +4,7 @@ import {
   HarmCategory,
   type GenerateContentResponse,
 } from '@google/genai';
+import { resolveModel } from '../../config/aiModels.js';
 import { env } from '../../config/env.js';
 import { logger } from '../../core/logger.js';
 import { UserError } from '../../types/errors.js';
@@ -32,6 +33,7 @@ function getClient(): GoogleGenAI {
 }
 
 export interface GenerateRequest {
+  model?: string | null;
   system: string;
   history: GeminiContent[];
   userText: string;
@@ -64,7 +66,7 @@ async function callOnce(req: GenerateRequest): Promise<GenerateResponse> {
   );
 
   const request = ai.models.generateContent({
-    model: env.GEMINI_MODEL,
+    model: resolveModel(req.model, env.GEMINI_MODEL),
     contents: [...req.history, { role: 'user', parts: [{ text: req.userText }] }],
     config: {
       systemInstruction: req.system,

@@ -19,6 +19,7 @@ const GuildConfigSchema = new Schema(
       enabled: { type: Boolean, default: DEFAULTS.ai.enabled },
       channelId: { type: String, default: null },
       persona: { type: String, default: null },
+      model: { type: String, default: null },
       perUserDailyRequests: { type: Number, default: DEFAULTS.ai.perUserDailyRequests },
       perGuildDailyRequests: { type: Number, default: DEFAULTS.ai.perGuildDailyRequests },
       maxInputChars: { type: Number, default: DEFAULTS.ai.maxInputChars },
