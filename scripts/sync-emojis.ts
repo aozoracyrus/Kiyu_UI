@@ -6,6 +6,7 @@ import { connectDb, disconnectDb } from '../src/db/connection.js';
 import { upsertEmoji } from '../src/db/repositories/emojiRepo.js';
 import { logger } from '../src/core/logger.js';
 import { EMOJI_ASSETS } from './emoji/assets.js';
+import { emojiUploadPayload } from './emoji/payload.js';
 import { renderEmojiPng } from './emoji/render.js';
 
 const API = 'https://discord.com/api/v10';
@@ -115,12 +116,9 @@ async function main(): Promise<void> {
         id = undefined;
       }
       if (!id) {
-        const form = new FormData();
-        form.append('name', asset.name);
-        form.append('image', `data:image/png;base64,${asset.png.toString('base64')}`);
         const created = await discord<AppEmoji>(`/applications/${env.DISCORD_CLIENT_ID}/emojis`, {
           method: 'POST',
-          body: form,
+          ...emojiUploadPayload(asset.name, asset.png),
         });
         id = created.id;
         logger.info({ name: asset.name, id }, 'emoji uploaded');
