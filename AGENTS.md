@@ -9,7 +9,7 @@ Kiyu UI: Discord bot (TypeScript, discord.js v14 Components V2, Mongoose, Gemini
 npm install
 npx tsc --noEmit                 # typecheck (must stay at 0 errors)
 npx eslint .                     # lint (must stay at 0 problems)
-npx vitest run                   # 59 tests
+npx vitest run                   # 83 tests
 npx tsc -p tsconfig.json         # build → dist/src/index.js (rootDir is ".")
 npx tsx scripts/sync-emojis.ts --dry-run
 npx tsx scripts/sync-emojis.ts --force   # uploads app emojis, needs token + Mongo
@@ -18,6 +18,16 @@ npx tsx scripts/deploy-commands.ts
 
 Runtime needs `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `MONGODB_URI`; AI also needs `GEMINI_API_KEY`.
 `assertRuntimeEnv()` fails fast with a readable message.
+
+Local testing without Docker uses the mongodb-memory-server binary cache as a real server:
+
+```bash
+~/.cache/mongodb-binaries/mongod-x64-debian-8.3.16 --dbpath /tmp/kiyui-mongo --port 27017 &
+```
+
+`.env` is gitignored; keep `AI_ENABLED=false` there until `GEMINI_API_KEY` is filled. Without a token the
+bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading can be checked with
+`loadCommands('src/commands')` instead.
 
 ## Architecture notes
 
