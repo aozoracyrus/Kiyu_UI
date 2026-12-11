@@ -9,9 +9,14 @@ const boolFromString = z
   .optional()
   .transform((v) => (v ?? '').toLowerCase() === 'true' || v === '1');
 
-const EnvSchema = z.object({
+const LogLevelSchema = z.preprocess(
+  (v) => (typeof v === 'string' ? v.trim().toLowerCase() : v),
+  z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+);
+
+export const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  LOG_LEVEL: z.string().default('info'),
+  LOG_LEVEL: LogLevelSchema,
   LOG_AI_CONTENT: boolFromString,
 
   DISCORD_TOKEN: z.string().default(''),
