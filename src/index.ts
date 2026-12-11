@@ -50,7 +50,7 @@ async function main(): Promise<void> {
     logger.warn({ model: env.GEMINI_MODEL, fallback: DEFAULT_AI_MODEL }, 'legacy Gemini model configured');
   }
   logger.info(
-    { commands: client.commands.size, model: env.GEMINI_MODEL, ai: env.AI_ENABLED },
+    { node: process.version, commands: client.commands.size, model: env.GEMINI_MODEL, ai: env.AI_ENABLED },
     'modules loaded',
   );
 
