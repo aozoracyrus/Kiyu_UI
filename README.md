@@ -106,7 +106,7 @@ panel where devDependencies would not):
 git pull origin main
 npm ci --omit=dev     # ~78 MB instead of ~182 MB
 npm cache clean --force
-node dist/index.js    # or point the panel's startup at this file
+node index.js         # root shim -> dist/index.js (what panels look for)
 ```
 
 Remember to run `npm run build` before committing any `src/` change, otherwise the committed

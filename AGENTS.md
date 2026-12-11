@@ -95,4 +95,5 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
   `tsc --noEmit`; run it before committing. Emit is flat: `dist/index.js`, `dist/commands/...`.
 - **`dist/` is committed on purpose**: hosts with ~1 GB disks cannot afford devDependencies. After any
   `src/` or `scripts/` change run `npm run build` and include `dist/` in the commit; servers then only
-  run `npm ci --omit=dev`. `npm start` no longer builds (no `prestart`).
+  run `npm ci --omit=dev`. `npm start` no longer builds (no `prestart`). Keep the root `index.js` shim
+  (imports `./dist/index.js`) and `"main": "index.js"` so panels that hunt for a root entry file find one.

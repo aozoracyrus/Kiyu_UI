@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "main": "index.js",
   "description": "Kiyu UI \u2014 a Discord bot: leveling + moderation + gambling-only kcoin economy + Gemini AI.",
   "engines": {
     "node": ">=20"
