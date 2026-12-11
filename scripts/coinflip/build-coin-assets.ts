@@ -50,7 +50,7 @@ const TOSS_HEIGHT = 112;
 const TOSS_FRAMES = 18;
 const TOSS_DELAY_MS = 55;
 const TOSS_COIN_RADIUS = 44;
-const TOSS_EDGE_MIN = 0.16;
+const TOSS_EDGE_MIN = 0.24;
 const SUPERSAMPLE = 2;
 
 const ASSETS = join(process.cwd(), 'assets', 'coin');
