@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-10T17:49:26.909Z",
-  "note": "Slot symbols use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); all other artwork is generated procedurally by scripts/emoji/render.ts.",
+  "generatedAt": "2026-12-11T06:31:58.694Z",
+  "note": "Slot symbols use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); coin faces are built from assets/coin/avatar.png; all other artwork is generated procedurally by scripts/emoji/render.ts.",
   "emojis": [
     {
       "name": "kcoin",
@@ -430,7 +430,7 @@
         "heads",
         "coin"
       ],
-      "source": "procedural",
+      "source": "coin",
       "shape": "coin_face"
     },
     {
@@ -442,7 +442,7 @@
         "tails",
         "coin"
       ],
-      "source": "procedural",
+      "source": "coin",
       "shape": "coin_star"
     },
     {

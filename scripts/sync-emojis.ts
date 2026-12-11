@@ -12,7 +12,7 @@ const API = 'https://discord.com/api/v10';
 const OUT_DIR = join(process.cwd(), 'assets', 'emojis', 'generated');
 const MANIFEST = join(process.cwd(), 'assets', 'emojis', 'manifest.json');
 const GENERATED = join(process.cwd(), 'assets', 'emojis', 'generated.json');
-const VENDOR_DIR = join(process.cwd(), 'assets', 'emojis', 'vendor', 'twemoji');
+const ASSETS_DIR = join(process.cwd(), 'assets');
 
 interface AppEmoji {
   id: string;
@@ -63,7 +63,7 @@ async function main(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
   const rendered: { name: string; png: Buffer; sha256: string }[] = [];
   for (const spec of EMOJI_ASSETS) {
-    const png = spec.file ? await readFile(join(VENDOR_DIR, spec.file)) : renderEmojiPng(spec);
+    const png = spec.file ? await readFile(join(ASSETS_DIR, spec.file)) : renderEmojiPng(spec);
     await writeFile(join(OUT_DIR, `${spec.name}.png`), png);
     rendered.push({ name: spec.name, png, sha256: createHash('sha256').update(png).digest('hex') });
   }
@@ -73,13 +73,13 @@ async function main(): Promise<void> {
     `${JSON.stringify(
       {
         generatedAt: new Date().toISOString(),
-        note: 'Slot symbols use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); all other artwork is generated procedurally by scripts/emoji/render.ts.',
+        note: 'Slot symbols use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); coin faces are built from assets/coin/avatar.png; all other artwork is generated procedurally by scripts/emoji/render.ts.',
         emojis: EMOJI_ASSETS.map((spec) => ({
           name: spec.name,
           unicode: spec.unicode,
           codepoint: codepoint(spec.unicode),
           keywords: spec.keywords,
-          source: spec.file ? 'twemoji' : 'procedural',
+          source: spec.file ? (spec.file.startsWith('coin/') ? 'coin' : 'twemoji') : 'procedural',
           shape: spec.shape,
         })),
       },

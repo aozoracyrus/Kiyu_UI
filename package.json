@@ -18,7 +18,8 @@
     "deploy:commands": "tsx scripts/deploy-commands.ts",
     "emojis:sync": "tsx scripts/sync-emojis.ts",
     "emojis:list": "tsx scripts/sync-emojis.ts --list",
-    "slots:gif": "tsx scripts/slots/build-spin-gif.ts"
+    "slots:gif": "tsx scripts/slots/build-spin-gif.ts",
+    "coin:assets": "tsx scripts/coinflip/build-coin-assets.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",

@@ -169,13 +169,7 @@ export function slotsSpinCard(input: {
     title: `${emo('slot_machine')} ${t(locale, 'gambling.slots.title')} — ${sanitizeUserText(input.displayName, 40)}`,
     color: Colors.economy,
     lines,
-    ...(input.gifUrl
-      ? {
-          extra: [
-            new MediaGalleryBuilder().addItems((item) => item.setURL(input.gifUrl!)),
-          ],
-        }
-      : {}),
+    extra: gifExtra(input.gifUrl),
   });
 }
 
@@ -201,6 +195,36 @@ export function slotsCard(input: {
     title: `${emo('slot_machine')} ${t(locale, 'gambling.slots.title')} — ${sanitizeUserText(input.displayName, 40)}`,
     color: won ? Colors.win : Colors.loss,
     lines,
+  });
+}
+
+function gifExtra(url?: string): MediaGalleryBuilder[] {
+  return url ? [new MediaGalleryBuilder().addItems((item) => item.setURL(url))] : [];
+}
+
+export function coinflipSpinCard(input: {
+  locale: Locale;
+  pick: 'heads' | 'tails';
+  bet: number;
+  displayName: string;
+  frame: number;
+  gifUrl?: string;
+}): CardPayload {
+  const { locale } = input;
+  const pick =
+    input.pick === 'heads'
+      ? t(locale, 'gambling.coinflip.heads')
+      : t(locale, 'gambling.coinflip.tails');
+  const lines = [
+    kv(t(locale, 'gambling.coinflip.pick'), `${emo(input.pick === 'heads' ? 'coin_heads' : 'coin_tails')} ${pick}`),
+    kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
+    `${t(locale, 'gambling.coinflip.flipping')}${'.'.repeat((input.frame % 3) + 1)}`,
+  ];
+  return card({
+    title: `${emo('dice')} ${t(locale, 'gambling.coinflip.title')} — ${sanitizeUserText(input.displayName, 40)}`,
+    color: Colors.economy,
+    lines,
+    extra: gifExtra(input.gifUrl),
   });
 }
 

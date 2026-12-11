@@ -1,11 +1,24 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { AttachmentBuilder, SlashCommandBuilder } from 'discord.js';
 import { getConfig } from '../../db/repositories/guildConfigRepo.js';
 import { getBalance } from '../../db/repositories/economyRepo.js';
 import { playCoinflip } from '../../services/gambling/gamblingService.js';
 import { parseBet } from '../../services/gambling/bets.js';
-import { coinflipCard } from '../../ui/cards.js';
+import { coinflipCard, coinflipSpinCard } from '../../ui/cards.js';
 import { displayNameOf, gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
+
+const TOSS_GIF = join(process.cwd(), 'assets', 'coin', 'toss.gif');
+const TOSS_GIF_NAME = 'coin-toss.gif';
+const TOSS_GIF_MS = 1150;
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+let cachedToss: Promise<Buffer> | undefined;
+function loadTossGif(): Promise<Buffer> {
+  cachedToss ??= readFile(TOSS_GIF);
+  return cachedToss;
+}
 
 export default {
   data: new SlashCommandBuilder()
@@ -38,8 +51,26 @@ export default {
       bet,
       side,
     );
-    await interaction.editReply(
-      coinflipCard({ locale, result, balance: after, displayName: displayNameOf(interaction) }),
-    );
+    const displayName = displayNameOf(interaction);
+    const finalCard = coinflipCard({ locale, result, balance: after, displayName });
+    const gif = await loadTossGif().catch(() => null);
+    if (!gif) {
+      await interaction.editReply(finalCard);
+      return;
+    }
+
+    await interaction.editReply({
+      ...coinflipSpinCard({
+        locale,
+        pick: side,
+        bet,
+        displayName,
+        frame: 0,
+        gifUrl: `attachment://${TOSS_GIF_NAME}`,
+      }),
+      files: [new AttachmentBuilder(gif, { name: TOSS_GIF_NAME })],
+    });
+    await sleep(TOSS_GIF_MS);
+    await interaction.editReply({ ...finalCard, attachments: [] });
   },
 } satisfies Command;

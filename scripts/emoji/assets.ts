@@ -4,7 +4,7 @@ import { CARD_RANKS, CARD_SUITS, cardEmojiName, cardUnicode } from '../../src/ui
 export interface EmojiAssetSpec extends EmojiSpec {
   unicode: string;
   keywords: string[];
-  /** Vendored artwork (relative to assets/emojis/vendor/twemoji) used instead of the procedural renderer. */
+  /** Vendored artwork (relative to assets/) used instead of the procedural renderer. */
   file?: string;
 }
 
@@ -47,14 +47,14 @@ const ENTRIES: Entry[] = [
   { name: 'money_bag', shape: 'bag', palette: 'gold', unicode: '💰', keywords: ['bag', 'money', 'rich'] },
   { name: 'money_wings', shape: 'bag', palette: 'green', unicode: '💸', keywords: ['transfer', 'pay', 'fly'] },
   { name: 'slot_machine', shape: 'slot', palette: 'violet', unicode: '🎰', keywords: ['slot', 'gamble', 'spin'] },
-  { name: 'cherry', shape: 'cherry', palette: 'red', unicode: '🍒', keywords: ['cherry', 'fruit', 'slot'], file: '1f352.png' },
-  { name: 'lemon', shape: 'lemon', palette: 'amber', unicode: '🍋', keywords: ['lemon', 'fruit', 'slot'], file: '1f34b.png' },
-  { name: 'orange', shape: 'orange', palette: 'amber', unicode: '🍊', keywords: ['orange', 'fruit', 'slot'], file: '1f34a.png' },
-  { name: 'watermelon', shape: 'watermelon', palette: 'green', unicode: '🍉', keywords: ['watermelon', 'fruit', 'slot'], file: '1f349.png' },
-  { name: 'bell', shape: 'bell', palette: 'gold', unicode: '🔔', keywords: ['bell', 'slot', 'ring'], file: '1f514.png' },
-  { name: 'star', shape: 'star', palette: 'gold', unicode: '⭐', keywords: ['star', 'favorite'], file: '2b50.png' },
-  { name: 'gem', shape: 'gem', palette: 'blue', unicode: '💎', keywords: ['gem', 'diamond', 'rare'], file: '1f48e.png' },
-  { name: 'seven', shape: 'seven', palette: 'red', unicode: '7️⃣', keywords: ['seven', 'slot', 'jackpot'], file: '37-20e3.png' },
+  { name: 'cherry', shape: 'cherry', palette: 'red', unicode: '🍒', keywords: ['cherry', 'fruit', 'slot'], file: 'emojis/vendor/twemoji/1f352.png' },
+  { name: 'lemon', shape: 'lemon', palette: 'amber', unicode: '🍋', keywords: ['lemon', 'fruit', 'slot'], file: 'emojis/vendor/twemoji/1f34b.png' },
+  { name: 'orange', shape: 'orange', palette: 'amber', unicode: '🍊', keywords: ['orange', 'fruit', 'slot'], file: 'emojis/vendor/twemoji/1f34a.png' },
+  { name: 'watermelon', shape: 'watermelon', palette: 'green', unicode: '🍉', keywords: ['watermelon', 'fruit', 'slot'], file: 'emojis/vendor/twemoji/1f349.png' },
+  { name: 'bell', shape: 'bell', palette: 'gold', unicode: '🔔', keywords: ['bell', 'slot', 'ring'], file: 'emojis/vendor/twemoji/1f514.png' },
+  { name: 'star', shape: 'star', palette: 'gold', unicode: '⭐', keywords: ['star', 'favorite'], file: 'emojis/vendor/twemoji/2b50.png' },
+  { name: 'gem', shape: 'gem', palette: 'blue', unicode: '💎', keywords: ['gem', 'diamond', 'rare'], file: 'emojis/vendor/twemoji/1f48e.png' },
+  { name: 'seven', shape: 'seven', palette: 'red', unicode: '7️⃣', keywords: ['seven', 'slot', 'jackpot'], file: 'emojis/vendor/twemoji/37-20e3.png' },
   { name: 'spade', shape: 'spade', palette: 'slate', unicode: '♠️', keywords: ['spade', 'card', 'blackjack'] },
   { name: 'heart', shape: 'heart', palette: 'red', unicode: '♥️', keywords: ['heart', 'card', 'love'] },
   { name: 'diamond', shape: 'gem', palette: 'pink', unicode: '♦️', keywords: ['diamond', 'card', 'suit'] },
@@ -78,8 +78,8 @@ const ENTRIES: Entry[] = [
   { name: 'check', shape: 'check', palette: 'green', unicode: '✅', keywords: ['ok', 'success', 'done'] },
   { name: 'cross', shape: 'cross', palette: 'red', unicode: '❌', keywords: ['no', 'fail', 'cancel'] },
   { name: 'dice', shape: 'dice', palette: 'violet', unicode: '🎲', keywords: ['dice', 'random', 'coinflip'] },
-  { name: 'coin_heads', shape: 'coin_face', palette: 'gold', unicode: '🪙', keywords: ['coinflip', 'heads', 'coin'] },
-  { name: 'coin_tails', shape: 'coin_star', palette: 'amber', unicode: '🟡', keywords: ['coinflip', 'tails', 'coin'] },
+  { name: 'coin_heads', shape: 'coin_face', palette: 'gold', unicode: '🪙', keywords: ['coinflip', 'heads', 'coin'], file: 'coin/heads.png' },
+  { name: 'coin_tails', shape: 'coin_star', palette: 'amber', unicode: '🟡', keywords: ['coinflip', 'tails', 'coin'], file: 'coin/tails.png' },
   { name: 'cards', shape: 'cards', palette: 'blue', unicode: '🎴', keywords: ['cards', 'hand', 'blackjack'] },
   ...CARD_SUITS.flatMap((suit) =>
     CARD_RANKS.map((rank) => ({

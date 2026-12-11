@@ -13,11 +13,11 @@ describe('emoji asset manifest', () => {
   });
 
   it('ships vendored artwork for file-backed assets', async () => {
-    const vendor = new URL('../../assets/emojis/vendor/twemoji/', import.meta.url);
+    const assets = new URL('../../assets/', import.meta.url);
     const fileBacked = EMOJI_ASSETS.filter((asset) => asset.file);
-    expect(fileBacked.length).toBe(8);
+    expect(fileBacked.length).toBe(10);
     for (const asset of fileBacked) {
-      const png = await readFile(new URL(asset.file!, vendor));
+      const png = await readFile(new URL(asset.file!, assets));
       expect(png.subarray(0, 8).equals(PNG_SIGNATURE), asset.name).toBe(true);
     }
   });
