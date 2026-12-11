@@ -50,6 +50,7 @@ const TOSS_HEIGHT = 112;
 const TOSS_FRAMES = 18;
 const TOSS_DELAY_MS = 55;
 const TOSS_COIN_RADIUS = 44;
+const TOSS_EDGE_MIN = 0.16;
 const SUPERSAMPLE = 2;
 
 const ASSETS = join(process.cwd(), 'assets', 'coin');
@@ -115,13 +116,21 @@ function faceColor(u: number, v: number): RGB {
   return mix(base, ENGRAVE_DEEP, edge);
 }
 
-function coinPixel(u: number, v: number, heads: boolean): { color: RGB; alpha: number } | null {
+function coinPixel(u: number, v: number, heads: boolean, edge = false): { color: RGB; alpha: number } | null {
   const r = Math.hypot(u, v);
   if (r > 1) return null;
 
   const alpha = clamp01((1 - r) * COIN_RADIUS);
   const shade = (v + 1) / 2;
   let color: RGB;
+
+  if (edge) {
+    color = mix(RIM_LIGHT, RIM_DARK, shade);
+    if (Math.abs(v) > 0.55) color = mix(color, [128, 80, 14], 0.55);
+    else if (Math.abs(v) < 0.2) color = mix(color, [255, 244, 200], 0.35);
+    color = mix(color, [150, 96, 20], Math.abs(u) * 0.55);
+    return { color, alpha };
+  }
 
   if (r > RIM_INNER) {
     color = mix(RIM_LIGHT, RIM_DARK, shade);
@@ -158,7 +167,15 @@ function createLayer(width: number, height: number): Layer {
 }
 
 /** Straight-alpha "over" compositing into a transparent layer. */
-function drawCoin(layer: Layer, cx: number, cy: number, rx: number, ry: number, heads: boolean): void {
+function drawCoin(
+  layer: Layer,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  heads: boolean,
+  edge = false,
+): void {
   const left = Math.max(0, Math.floor(cx - rx - 2));
   const right = Math.min(layer.width - 1, Math.ceil(cx + rx + 2));
   const top = Math.max(0, Math.floor(cy - ry - 2));
@@ -166,7 +183,7 @@ function drawCoin(layer: Layer, cx: number, cy: number, rx: number, ry: number, 
 
   for (let y = top; y <= bottom; y++) {
     for (let x = left; x <= right; x++) {
-      const pixel = coinPixel((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry, heads);
+      const pixel = coinPixel((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry, heads, edge);
       if (!pixel) continue;
       const i = (y * layer.width + x) * 4;
       const srcA = pixel.alpha;
@@ -228,8 +245,10 @@ function renderTossFrames(): Uint8Array[] {
     const t = f / (TOSS_FRAMES - 1);
     const cy = TOSS_HEIGHT / 2;
     const theta = t * Math.PI * 2 * 2;
-    const ry = Math.max(2.5, TOSS_COIN_RADIUS * Math.abs(Math.cos(theta)));
-    const heads = Math.cos(theta) >= 0;
+    const cos = Math.cos(theta);
+    const edge = Math.abs(cos) < TOSS_EDGE_MIN;
+    const ry = TOSS_COIN_RADIUS * Math.max(TOSS_EDGE_MIN, Math.abs(cos));
+    const heads = cos >= 0;
 
     const layer = createLayer(TOSS_WIDTH * SUPERSAMPLE, TOSS_HEIGHT * SUPERSAMPLE);
     drawCoin(
@@ -239,6 +258,7 @@ function renderTossFrames(): Uint8Array[] {
       TOSS_COIN_RADIUS * SUPERSAMPLE,
       ry * SUPERSAMPLE,
       heads,
+      edge,
     );
     frames.push(downsample(layer, TOSS_WIDTH, TOSS_HEIGHT));
   }
