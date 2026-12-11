@@ -40,7 +40,8 @@ const GOLD_LIGHT: RGB = [255, 232, 168];
 const GOLD_DARK: RGB = [176, 116, 24];
 const RIM_LIGHT: RGB = [255, 214, 120];
 const RIM_DARK: RGB = [150, 94, 18];
-const FACE_RADIUS = 0.76;
+const FACE_RADIUS = 0.78;
+const RIM_INNER = 0.87;
 const ENGRAVE: RGB = [196, 146, 52];
 const ENGRAVE_DEEP: RGB = [124, 80, 18];
 
@@ -115,29 +116,33 @@ function faceColor(u: number, v: number): RGB {
 }
 
 function coinPixel(u: number, v: number, heads: boolean): { color: RGB; alpha: number } | null {
-  const d2 = u * u + v * v;
-  if (d2 > 1) return null;
+  const r = Math.hypot(u, v);
+  if (r > 1) return null;
 
-  const alpha = clamp01((1 - Math.sqrt(d2)) * COIN_RADIUS);
+  const alpha = clamp01((1 - r) * COIN_RADIUS);
   const shade = (v + 1) / 2;
-  let color: RGB = mix(GOLD_LIGHT, GOLD_DARK, shade);
+  let color: RGB;
 
-  if (d2 > 0.8) {
+  if (r > RIM_INNER) {
     color = mix(RIM_LIGHT, RIM_DARK, shade);
-    if (d2 > 0.95) color = mix(color, [90, 56, 10], 0.5);
+    if (r > 0.96) color = mix(color, [118, 72, 12], 0.55);
+    else if (r < RIM_INNER + 0.025) color = mix(color, [255, 241, 194], 0.4);
+  } else if (r > FACE_RADIUS) {
+    color = mix(GOLD_LIGHT, GOLD_DARK, shade * 0.8);
   } else if (heads) {
     color = faceColor(u, v);
-    const ring = Math.abs(Math.sqrt(d2) - FACE_RADIUS);
-    if (ring < 0.02) color = mix(ENGRAVE, GOLD_DARK, 0.4);
-    else if (ring < 0.045) color = mix(color, GOLD_LIGHT, 0.3);
-  } else if (d2 > 0.52 && d2 < 0.6) {
-    color = mix(color, GOLD_DARK, 0.35);
+    const ring = Math.abs(r - (FACE_RADIUS - 0.02));
+    if (ring < 0.012) color = mix(ENGRAVE, GOLD_DARK, 0.35);
+    else if (ring < 0.03) color = mix(color, [255, 240, 195], 0.3);
+  } else {
+    color = mix(GOLD_LIGHT, GOLD_DARK, shade);
+    if (r > 0.52 && r < 0.6) color = mix(color, GOLD_DARK, 0.35);
   }
 
   const glossU = (u + 0.34) / 0.52;
   const glossV = (v + 0.42) / 0.3;
   const gloss = glossU * glossU + glossV * glossV;
-  if (gloss < 1 && d2 < 0.9) color = mix(color, [255, 250, 224], 0.18 * (1 - gloss));
+  if (gloss < 1 && r < 0.72) color = mix(color, [255, 250, 224], 0.18 * (1 - gloss));
 
   return { color, alpha };
 }

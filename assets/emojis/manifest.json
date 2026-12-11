@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T11:05:05.301Z",
+  "generatedAt": "2026-12-11T11:14:19.950Z",
   "note": "Slot symbols use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); coin faces are built from assets/coin/avatar.png; all other artwork is generated procedurally by scripts/emoji/render.ts.",
   "emojis": [
     {
