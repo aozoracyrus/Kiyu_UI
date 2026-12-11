@@ -10,7 +10,7 @@ import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('modlog').setDescription('Set the moderation log channel').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addChannelOption((o)=>o.setName('channel').setDescription('Channel for case cards').setRequired(true).addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)),
     async execute (interaction) {
-        if (!can(interaction, PermissionFlagsBits.ManageGuild)) throw new UserError('common.error.permission');
+        if (!await can(interaction, PermissionFlagsBits.ManageGuild)) throw new UserError('common.error.permission');
         await interaction.deferReply();
         const guildId = gid(interaction);
         const locale = await localeOf(interaction);

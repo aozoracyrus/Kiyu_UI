@@ -75,7 +75,7 @@ export default {
     const guildId = gid(interaction);
     const sub = interaction.options.getSubcommand();
 
-    if (sub !== 'list' && !can(interaction, PermissionFlagsBits.ManageGuild)) {
+    if (sub !== 'list' && !(await can(interaction, PermissionFlagsBits.ManageGuild))) {
       throw new UserError('common.error.permission');
     }
 

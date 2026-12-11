@@ -19,7 +19,7 @@ export default {
                 value: 'off'
             })).addChannelOption((o)=>o.setName('channel').setDescription('Target channel (required for "channel")').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement))),
     async execute (interaction) {
-        if (!can(interaction, PermissionFlagsBits.ManageGuild)) throw new UserError('common.error.permission');
+        if (!await can(interaction, PermissionFlagsBits.ManageGuild)) throw new UserError('common.error.permission');
         await interaction.deferReply();
         const guildId = gid(interaction);
         const locale = await localeOf(interaction);

@@ -6,6 +6,7 @@ function withDefaults(doc) {
     return {
         guildId: doc.guildId,
         locale: doc.locale ?? DEFAULTS.locale,
+        admins: doc.admins ?? [],
         ai: {
             ...DEFAULTS.ai,
             ...doc.ai ?? {}
@@ -76,4 +77,29 @@ export function invalidateConfig(guildId) {
 }
 export async function ensureConfig(guildId) {
     await getConfig(guildId);
+}
+export async function addGuildAdmin(guildId, userId) {
+    await GuildConfigModel.updateOne({
+        guildId
+    }, {
+        $addToSet: {
+            admins: userId
+        },
+        $setOnInsert: {
+            guildId
+        }
+    }, {
+        upsert: true
+    }).exec();
+    invalidateConfig(guildId);
+}
+export async function removeGuildAdmin(guildId, userId) {
+    await GuildConfigModel.updateOne({
+        guildId
+    }, {
+        $pull: {
+            admins: userId
+        }
+    }).exec();
+    invalidateConfig(guildId);
 }

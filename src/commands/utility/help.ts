@@ -22,7 +22,10 @@ const GROUPS: HelpGroup[] = [
   {
     module: 'economy',
     key: 'help.group.economy',
-    commands: ['balance', 'daily', 'give', 'leaderboard', 'slots', 'coinflip', 'blackjack', 'profile'],
+    commands: [
+      'balance', 'daily', 'give', 'leaderboard', 'slots', 'coinflip', 'blackjack', 'profile',
+      'add-kcoin',
+    ],
   },
   { module: 'leveling', key: 'help.group.leveling', commands: ['rank', 'levels'] },
   {
@@ -35,6 +38,11 @@ const GROUPS: HelpGroup[] = [
   },
   { module: 'ai', key: 'help.group.ai', commands: ['ai'] },
   { module: 'config', key: 'help.group.config', commands: ['config', 'setup'] },
+  {
+    module: 'admin',
+    key: 'help.group.admin',
+    commands: ['add-admin', 'remove-admin', 'list-admins'],
+  },
   {
     module: 'utility',
     key: 'help.group.utility',

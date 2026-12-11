@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 const PendingBetSchema = new Schema({
     guildId: {
         type: String,
@@ -33,4 +34,4 @@ PendingBetSchema.index({
     userId: 1,
     game: 1
 });
-export const PendingBetModel = mongoose.model('PendingBet', PendingBetSchema);
+export const PendingBetModel = defineModel('PendingBet', PendingBetSchema);

@@ -17,7 +17,7 @@ export default {
     )
     .addStringOption((o) => o.setName('reason').setDescription('Reason')),
   async execute(interaction) {
-    if (!can(interaction, PermissionFlagsBits.BanMembers)) throw new UserError('common.error.permission');
+    if (!(await can(interaction, PermissionFlagsBits.BanMembers))) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const guild = guildOf(interaction);
     const config = await getConfig(guild.id);

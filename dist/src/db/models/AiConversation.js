@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 const TurnSchema = new Schema({
     role: {
         type: String,
@@ -55,4 +56,4 @@ AiConversationSchema.index({
 }, {
     expireAfterSeconds: 0
 });
-export const AiConversationModel = mongoose.model('AiConversation', AiConversationSchema);
+export const AiConversationModel = defineModel('AiConversation', AiConversationSchema);

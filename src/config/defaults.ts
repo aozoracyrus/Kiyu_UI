@@ -13,6 +13,8 @@ export interface RoleMultiplier {
 export interface GuildConfigShape {
   guildId: string;
   locale: Locale;
+  /** User ids allowed to run admin commands in this guild, on top of Discord permissions. */
+  admins: string[];
   ai: {
     enabled: boolean;
     channelId: string | null;
@@ -61,6 +63,7 @@ export interface GuildConfigShape {
 /** Central defaults. Copied into every new GuildConfig document. */
 export const DEFAULTS: Omit<GuildConfigShape, 'guildId'> = {
   locale: 'vi',
+  admins: [],
   ai: {
     enabled: true,
     channelId: null,

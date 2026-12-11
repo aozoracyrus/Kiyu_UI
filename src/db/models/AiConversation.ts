@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 
 export interface ConversationTurn {
   role: 'user' | 'model';
@@ -34,7 +35,4 @@ const AiConversationSchema = new Schema({
 AiConversationSchema.index({ guildId: 1, channelId: 1, userId: 1 }, { unique: true });
 AiConversationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-export const AiConversationModel = mongoose.model<AiConversationShape>(
-  'AiConversation',
-  AiConversationSchema,
-);
+export const AiConversationModel = defineModel<AiConversationShape>('AiConversation', AiConversationSchema);

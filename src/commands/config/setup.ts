@@ -61,7 +61,7 @@ export default {
         ),
     ),
   async execute(interaction) {
-    if (!can(interaction, PermissionFlagsBits.ManageGuild)) throw new UserError('common.error.permission');
+    if (!(await can(interaction, PermissionFlagsBits.ManageGuild))) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const guildId = gid(interaction);
     const locale = await localeOf(interaction);

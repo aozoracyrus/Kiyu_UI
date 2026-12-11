@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 
 export type GiveawayStatus = 'active' | 'ended';
 
@@ -38,4 +39,4 @@ const GiveawaySchema = new Schema<GiveawayShape>(
 GiveawaySchema.index({ guildId: 1, status: 1, endsAt: 1 });
 GiveawaySchema.index({ status: 1, endsAt: 1 });
 
-export const GiveawayModel = mongoose.model<GiveawayShape>('Giveaway', GiveawaySchema);
+export const GiveawayModel = defineModel<GiveawayShape>('Giveaway', GiveawaySchema);

@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 
 export type UsageScope = 'user' | 'guild' | 'global';
 
@@ -26,7 +27,4 @@ const AiUsageDailySchema = new Schema({
 
 AiUsageDailySchema.index({ dateKey: 1, scope: 1, guildId: 1, userId: 1 }, { unique: true });
 
-export const AiUsageDailyModel = mongoose.model<AiUsageDailyShape>(
-  'AiUsageDaily',
-  AiUsageDailySchema,
-);
+export const AiUsageDailyModel = defineModel<AiUsageDailyShape>('AiUsageDaily', AiUsageDailySchema);

@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 const GiveawaySchema = new Schema({
     giveawayId: {
         type: String,
@@ -72,4 +73,4 @@ GiveawaySchema.index({
     status: 1,
     endsAt: 1
 });
-export const GiveawayModel = mongoose.model('Giveaway', GiveawaySchema);
+export const GiveawayModel = defineModel('Giveaway', GiveawaySchema);

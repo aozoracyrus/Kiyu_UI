@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 const ModCaseSchema = new Schema({
     guildId: {
         type: String,
@@ -49,4 +50,4 @@ ModCaseSchema.index({
     targetId: 1,
     createdAt: -1
 });
-export const ModCaseModel = mongoose.model('ModCase', ModCaseSchema);
+export const ModCaseModel = defineModel('ModCase', ModCaseSchema);

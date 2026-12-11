@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 const AiUsageDailySchema = new Schema({
     dateKey: {
         type: String,
@@ -46,4 +47,4 @@ AiUsageDailySchema.index({
 }, {
     unique: true
 });
-export const AiUsageDailyModel = mongoose.model('AiUsageDaily', AiUsageDailySchema);
+export const AiUsageDailyModel = defineModel('AiUsageDaily', AiUsageDailySchema);

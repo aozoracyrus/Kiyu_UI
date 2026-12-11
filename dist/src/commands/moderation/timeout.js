@@ -9,7 +9,7 @@ export default {
     data: new SlashCommandBuilder().setName('timeout').setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers).setDescription('Timeout a member').addUserOption((o)=>o.setName('user').setDescription('Member').setRequired(true)).addStringOption((o)=>o.setName('duration').setDescription('e.g. 10m, 2h, 1d').setRequired(true)).addStringOption((o)=>o.setName('reason').setDescription('Reason')),
     cooldownSeconds: 3,
     async execute (interaction) {
-        if (!can(interaction, PermissionFlagsBits.ModerateMembers)) throw new UserError('common.error.permission');
+        if (!await can(interaction, PermissionFlagsBits.ModerateMembers)) throw new UserError('common.error.permission');
         await interaction.deferReply();
         const reason = interaction.options.getString('reason') ?? '';
         const raw = interaction.options.getString('duration', true);

@@ -205,6 +205,13 @@ AI:
 
 - `/ai enable`, `/ai channel`, `/ai persona`, `/ai model`, `/ai budget`, `/ai reset`, `/ai stats`
 
+Bot admin (the owner list lives in Mongo per guild):
+
+- `/add-admin user`, `/remove-admin user` — only `BOT_OWNER_ID` can run these
+- `/list-admins` — server managers and appointed admins
+- Appointed admins pass the same runtime gate as staff, so they can use `/ban`, `/config`,
+  `/giveaway`, `/add-kcoin`, … without a Discord role.
+
 Configuration and utility:
 
 - `/config view|locale|ai|leveling|economy|logs`, `/setup`

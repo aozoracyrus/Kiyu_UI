@@ -24,7 +24,7 @@ export default {
         .setMaxValue(100),
     ),
   async execute(interaction) {
-    if (!can(interaction, PermissionFlagsBits.ManageMessages)) throw new UserError('common.error.permission');
+    if (!(await can(interaction, PermissionFlagsBits.ManageMessages))) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const guild = guildOf(interaction);
     const config = await getConfig(guild.id);

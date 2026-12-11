@@ -66,7 +66,7 @@ export default {
     const locale = await localeOf(interaction);
 
     if (interaction.options.getSubcommandGroup(false) === 'admin') {
-      if (!can(interaction, PermissionFlagsBits.ManageGuild)) {
+      if (!(await can(interaction, PermissionFlagsBits.ManageGuild))) {
         throw new Error('missing ManageGuild permission');
       }
       await interaction.deferReply();

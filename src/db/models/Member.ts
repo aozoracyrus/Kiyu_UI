@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 
 export interface MemberShape {
   guildId: string;
@@ -45,4 +46,4 @@ MemberSchema.index({ guildId: 1, userId: 1 }, { unique: true });
 MemberSchema.index({ guildId: 1, 'economy.balance': -1 });
 MemberSchema.index({ guildId: 1, 'leveling.xp': -1 });
 
-export const MemberModel = mongoose.model<MemberShape>('Member', MemberSchema);
+export const MemberModel = defineModel<MemberShape>('Member', MemberSchema);

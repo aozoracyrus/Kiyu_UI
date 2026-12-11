@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 const EmojiAssetSchema = new Schema({
     name: {
         type: String,
@@ -27,4 +28,4 @@ const EmojiAssetSchema = new Schema({
         default: ()=>new Date()
     }
 });
-export const EmojiAssetModel = mongoose.model('EmojiAsset', EmojiAssetSchema);
+export const EmojiAssetModel = defineModel('EmojiAsset', EmojiAssetSchema);

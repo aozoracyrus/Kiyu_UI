@@ -16,8 +16,8 @@ import { can } from '../../core/permissions.js';
 import { UserError } from '../../types/errors.js';
 import type { Command } from '../../types/index.js';
 
-function requireManage(interaction: Parameters<Command['execute']>[0]): void {
-  if (!can(interaction, PermissionFlagsBits.ManageGuild)) {
+async function requireManage(interaction: Parameters<Command['execute']>[0]): Promise<void> {
+  if (!(await can(interaction, PermissionFlagsBits.ManageGuild))) {
     throw new UserError('common.error.permission');
   }
 }
@@ -107,7 +107,7 @@ export default {
       return;
     }
 
-    requireManage(interaction);
+    await requireManage(interaction);
     await interaction.deferReply();
 
     if (sub === 'enable') {

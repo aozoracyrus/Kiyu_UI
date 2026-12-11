@@ -11,7 +11,7 @@ import { can } from '../../core/permissions.js';
 export default {
     data: new SlashCommandBuilder().setName('purge').setDescription('Bulk delete recent messages').setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages).addIntegerOption((o)=>o.setName('count').setDescription('How many messages (1-100)').setRequired(true).setMinValue(1).setMaxValue(100)),
     async execute (interaction) {
-        if (!can(interaction, PermissionFlagsBits.ManageMessages)) throw new UserError('common.error.permission');
+        if (!await can(interaction, PermissionFlagsBits.ManageMessages)) throw new UserError('common.error.permission');
         await interaction.deferReply();
         const guild = guildOf(interaction);
         const config = await getConfig(guild.id);

@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 const MemberSchema = new Schema({
     guildId: {
         type: String,
@@ -72,4 +73,4 @@ MemberSchema.index({
     guildId: 1,
     'leveling.xp': -1
 });
-export const MemberModel = mongoose.model('Member', MemberSchema);
+export const MemberModel = defineModel('Member', MemberSchema);

@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 import { DEFAULTS, type GuildConfigShape } from '../../config/defaults.js';
 
 const RoleRewardSchema = new Schema(
@@ -15,6 +16,7 @@ const GuildConfigSchema = new Schema(
   {
     guildId: { type: String, required: true, unique: true, index: true },
     locale: { type: String, enum: ['vi', 'en'], default: DEFAULTS.locale },
+    admins: { type: [String], default: [] },
     ai: {
       enabled: { type: Boolean, default: DEFAULTS.ai.enabled },
       channelId: { type: String, default: null },
@@ -71,4 +73,4 @@ const GuildConfigSchema = new Schema(
   { timestamps: true },
 );
 
-export const GuildConfigModel = mongoose.model<GuildConfigShape>('GuildConfig', GuildConfigSchema);
+export const GuildConfigModel = defineModel<GuildConfigShape>('GuildConfig', GuildConfigSchema);

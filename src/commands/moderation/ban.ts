@@ -21,7 +21,7 @@ export default {
     ),
   cooldownSeconds: 3,
   async execute(interaction) {
-    if (!can(interaction, PermissionFlagsBits.BanMembers)) throw new UserError('common.error.permission');
+    if (!(await can(interaction, PermissionFlagsBits.BanMembers))) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const reason = interaction.options.getString('reason') ?? '';
     const deleteDays = interaction.options.getInteger('delete_days') ?? 0;

@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 
 export type ModCaseType =
   | 'warn'
@@ -42,4 +43,4 @@ const ModCaseSchema = new Schema(
 ModCaseSchema.index({ guildId: 1, caseId: 1 }, { unique: true });
 ModCaseSchema.index({ guildId: 1, targetId: 1, createdAt: -1 });
 
-export const ModCaseModel = mongoose.model<ModCaseShape>('ModCase', ModCaseSchema);
+export const ModCaseModel = defineModel<ModCaseShape>('ModCase', ModCaseSchema);

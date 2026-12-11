@@ -10,7 +10,7 @@ import { can } from '../../core/permissions.js';
 export default {
     data: new SlashCommandBuilder().setName('delwarn').setDescription('Remove a warning by case id').setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers).addIntegerOption((o)=>o.setName('case_id').setDescription('Warning case id').setRequired(true).setMinValue(1)),
     async execute (interaction) {
-        if (!can(interaction, PermissionFlagsBits.ModerateMembers)) throw new UserError('common.error.permission');
+        if (!await can(interaction, PermissionFlagsBits.ModerateMembers)) throw new UserError('common.error.permission');
         await interaction.deferReply();
         const guildId = gid(interaction);
         const locale = await localeOf(interaction);

@@ -20,7 +20,7 @@ export default {
       o.setName('page').setDescription('Page number').setMinValue(1),
     ),
   async execute(interaction) {
-    if (!can(interaction, PermissionFlagsBits.ModerateMembers)) throw new UserError('common.error.permission');
+    if (!(await can(interaction, PermissionFlagsBits.ModerateMembers))) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const guildId = gid(interaction);
     const locale = await localeOf(interaction);

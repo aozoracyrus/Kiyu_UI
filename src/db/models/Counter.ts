@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 
 export interface CounterShape {
   guildId: string;
@@ -14,4 +15,4 @@ const CounterSchema = new Schema({
 
 CounterSchema.index({ guildId: 1, name: 1 }, { unique: true });
 
-export const CounterModel = mongoose.model<CounterShape>('Counter', CounterSchema);
+export const CounterModel = defineModel<CounterShape>('Counter', CounterSchema);

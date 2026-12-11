@@ -1,4 +1,5 @@
-import mongoose, { Schema } from 'mongoose';
+import { Schema } from 'mongoose';
+import { defineModel } from './define.js';
 
 export interface PendingBetShape {
   guildId: string;
@@ -20,4 +21,4 @@ const PendingBetSchema = new Schema(
 
 PendingBetSchema.index({ guildId: 1, userId: 1, game: 1 });
 
-export const PendingBetModel = mongoose.model<PendingBetShape>('PendingBet', PendingBetSchema);
+export const PendingBetModel = defineModel<PendingBetShape>('PendingBet', PendingBetSchema);

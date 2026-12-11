@@ -15,7 +15,8 @@ const GROUPS = [
             'slots',
             'coinflip',
             'blackjack',
-            'profile'
+            'profile',
+            'add-kcoin'
         ]
     },
     {
@@ -59,6 +60,15 @@ const GROUPS = [
         commands: [
             'config',
             'setup'
+        ]
+    },
+    {
+        module: 'admin',
+        key: 'help.group.admin',
+        commands: [
+            'add-admin',
+            'remove-admin',
+            'list-admins'
         ]
     },
     {

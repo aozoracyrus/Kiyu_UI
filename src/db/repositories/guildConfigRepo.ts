@@ -8,6 +8,7 @@ function withDefaults(doc: Partial<GuildConfigShape> & { guildId: string }): Gui
   return {
     guildId: doc.guildId,
     locale: doc.locale ?? DEFAULTS.locale,
+    admins: doc.admins ?? [],
     ai: { ...DEFAULTS.ai, ...(doc.ai ?? {}) },
     leveling: { ...DEFAULTS.leveling, ...(doc.leveling ?? {}) },
     economy: {
@@ -60,4 +61,18 @@ export async function updateConfig(
 
 export async function ensureConfig(guildId: string): Promise<void> {
   await getConfig(guildId);
+}
+
+export async function addGuildAdmin(guildId: string, userId: string): Promise<void> {
+  await GuildConfigModel.updateOne(
+    { guildId },
+    { $addToSet: { admins: userId }, $setOnInsert: { guildId } },
+    { upsert: true },
+  ).exec();
+  invalidateConfig(guildId);
+}
+
+export async function removeGuildAdmin(guildId: string, userId: string): Promise<void> {
+  await GuildConfigModel.updateOne({ guildId }, { $pull: { admins: userId } }).exec();
+  invalidateConfig(guildId);
 }

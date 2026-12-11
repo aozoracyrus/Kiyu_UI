@@ -11,7 +11,7 @@ import { can } from '../../core/permissions.js';
 export default {
     data: new SlashCommandBuilder().setName('slowmode').setDescription('Set channel slowmode').setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels).addIntegerOption((o)=>o.setName('seconds').setDescription('Seconds between messages (0 to disable)').setRequired(true).setMinValue(0).setMaxValue(21_600)),
     async execute (interaction) {
-        if (!can(interaction, PermissionFlagsBits.ManageChannels)) throw new UserError('common.error.permission');
+        if (!await can(interaction, PermissionFlagsBits.ManageChannels)) throw new UserError('common.error.permission');
         await interaction.deferReply();
         const guild = guildOf(interaction);
         const config = await getConfig(guild.id);

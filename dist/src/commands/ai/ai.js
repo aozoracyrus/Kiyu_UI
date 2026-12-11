@@ -14,8 +14,8 @@ import { t } from '../../core/i18n.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 import { can } from '../../core/permissions.js';
 import { UserError } from '../../types/errors.js';
-function requireManage(interaction) {
-    if (!can(interaction, PermissionFlagsBits.ManageGuild)) {
+async function requireManage(interaction) {
+    if (!await can(interaction, PermissionFlagsBits.ManageGuild)) {
         throw new UserError('common.error.permission');
     }
 }
@@ -54,7 +54,7 @@ export default {
             }));
             return;
         }
-        requireManage(interaction);
+        await requireManage(interaction);
         await interaction.deferReply();
         if (sub === 'enable') {
             const enabled = interaction.options.getBoolean('enabled', true);
