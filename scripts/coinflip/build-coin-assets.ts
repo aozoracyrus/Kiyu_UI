@@ -44,13 +44,11 @@ const RIM_DARK: RGB = [150, 94, 18];
 const ENGRAVE: RGB = [196, 146, 52];
 const ENGRAVE_LIGHT: RGB = [255, 246, 206];
 
-const TOSS_WIDTH = 168;
-const TOSS_HEIGHT = 200;
+const TOSS_WIDTH = 112;
+const TOSS_HEIGHT = 112;
 const TOSS_FRAMES = 18;
 const TOSS_DELAY_MS = 55;
 const TOSS_COIN_RADIUS = 44;
-const TOSS_BASE_Y = 148;
-const TOSS_HEIGHT_PX = 104;
 const SUPERSAMPLE = 2;
 
 const ASSETS = join(process.cwd(), 'assets', 'coin');
@@ -219,8 +217,7 @@ function renderTossFrames(): Uint8Array[] {
   const frames: Uint8Array[] = [];
   for (let f = 0; f < TOSS_FRAMES; f++) {
     const t = f / (TOSS_FRAMES - 1);
-    const lift = Math.sin(Math.PI * t);
-    const cy = TOSS_BASE_Y - TOSS_HEIGHT_PX * lift;
+    const cy = TOSS_HEIGHT / 2;
     const theta = t * Math.PI * 2 * 2;
     const ry = Math.max(2.5, TOSS_COIN_RADIUS * Math.abs(Math.cos(theta)));
     const heads = Math.cos(theta) >= 0;

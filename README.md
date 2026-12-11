@@ -20,7 +20,7 @@ Every response is a **Components V2** card. There is **no web dashboard** and **
 | Leveling | XP per message with cooldown/ignore lists, quadratic curve, role rewards, per-role multipliers (capped 3x), `/rank` progress card, `/levels leaderboard`, `/levels admin add/remove/set/reset` |
 | Moderation | `/warn`, `/warnings`, `/delwarn`, `/kick`, `/ban`, `/unban`, `/timeout`, `/untimeout`, `/purge`, `/lock`, `/unlock`, `/slowmode`, `/case`, mod-log cards, DM notices, hierarchy checks |
 | Economy | `/balance`, `/daily` (streak), `/give` (tax + confirmation), `/leaderboard`, `/profile`, kcoin drops in active chat |
-| Gambling | `/slots` (3 reels, animated GIF), `/coinflip` (coin-toss GIF), `/blackjack` (buttons, 3:2 naturals, 90s idle timeout, restart refunds) |
+| Gambling | `/slots` (3 reels, animated GIF), `/coinflip` (spinning-coin GIF), `/blackjack` (buttons, 3:2 naturals, 90s idle timeout, restart refunds) |
 | AI | Gemini 2.5 Flash, per-user/per-guild/global quotas, cooldown, inflight guard, conversation memory with TTL, circuit breaker, `/ai enable`, `/ai channel`, `/ai persona`, `/ai budget`, `/ai reset`, `/ai stats` |
 | Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
 | Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
