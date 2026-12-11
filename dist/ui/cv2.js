@@ -1,0 +1,66 @@
+import { ContainerBuilder, MediaGalleryBuilder, MessageFlags, SectionBuilder, SeparatorBuilder, SeparatorSpacingSize, TextDisplayBuilder } from 'discord.js';
+import { LIMITS } from '../config/defaults.js';
+import { BRAND, Colors } from './theme.js';
+function fitBody(title, lines, footer) {
+    const budget = LIMITS.textBudgetPerMessage - title.length - footer.length - 16;
+    let body = lines.join('\n');
+    if (body.length <= budget) return body;
+    const marker = '\n…';
+    body = body.slice(0, Math.max(0, budget - marker.length)) + marker;
+    return body;
+}
+/** Build the standard Components V2 card used across the whole bot. */ export function card(o) {
+    const footerText = `-# ${o.footer ?? BRAND}`;
+    const container = new ContainerBuilder().setAccentColor(o.color ?? Colors.neutral);
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${o.title}`));
+    if (o.lines?.length) {
+        container.addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small));
+        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(fitBody(`## ${o.title}`, o.lines, footerText)));
+    }
+    for (const extra of o.extra ?? []){
+        if (extra instanceof SeparatorBuilder) container.addSeparatorComponents(extra);
+        else if (extra instanceof MediaGalleryBuilder) container.addMediaGalleryComponents(extra);
+        else if (extra instanceof SectionBuilder) container.addSectionComponents(extra);
+        else container.addTextDisplayComponents(extra);
+    }
+    for (const row of o.rows ?? [])container.addActionRowComponents(row);
+    for (const row of o.selectRows ?? [])container.addActionRowComponents(row);
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(footerText));
+    return {
+        flags: MessageFlags.IsComponentsV2,
+        components: [
+            container
+        ],
+        allowedMentions: {
+            parse: [],
+            ...o.mentions?.length ? {
+                users: o.mentions
+            } : {}
+        }
+    };
+}
+export function ephemeralCard(o) {
+    const base = card(o);
+    return {
+        ...base,
+        flags: [
+            MessageFlags.IsComponentsV2,
+            MessageFlags.Ephemeral
+        ]
+    };
+}
+/** Progress bar like ▰▰▰▱▱▱. Clamps to [0, max]; returns empty-safe output for max<=0. */ export function progressBar(current, max, size = 12) {
+    if (max <= 0 || size <= 0) return '▱'.repeat(Math.max(0, size));
+    const ratio = Math.min(1, Math.max(0, current / max));
+    const filled = Math.round(ratio * size);
+    return '▰'.repeat(filled) + '▱'.repeat(size - filled);
+}
+/** Bold label/value line. */ export function kv(label, value) {
+    return `**${label}:** ${value}`;
+}
+export function separator() {
+    return new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small);
+}
+export function text(content) {
+    return new TextDisplayBuilder().setContent(content);
+}

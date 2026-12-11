@@ -1,0 +1,336 @@
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MediaGalleryBuilder, SectionBuilder, ThumbnailBuilder } from 'discord.js';
+import { t } from '../core/i18n.js';
+import { card, kv, progressBar, text } from './cv2.js';
+import { buttonEmoji, emo, money } from './emoji.js';
+import { cardEmojiName } from './deck.js';
+import { Colors } from './theme.js';
+import { sanitizeUserText, truncate } from './sanitize.js';
+import { SYMBOL_BY_ID } from '../services/gambling/slots/constants.js';
+import { handValue, isBlackjack } from '../services/gambling/blackjack/engine.js';
+function row(...buttons) {
+    return new ActionRowBuilder().addComponents(...buttons);
+}
+function btn(customId, label, style, disabled = false) {
+    const b = new ButtonBuilder().setCustomId(customId).setLabel(label).setStyle(style);
+    if (disabled) b.setDisabled(true);
+    return b;
+}
+function medal(index) {
+    if (index === 0) return emo('medal_gold');
+    if (index === 1) return emo('medal_silver');
+    if (index === 2) return emo('medal_bronze');
+    return `**#${index + 1}**`;
+}
+export function rankCard(input) {
+    const { locale } = input;
+    const section = new SectionBuilder().addTextDisplayComponents(text(`## ${emo('trophy')} ${sanitizeUserText(input.displayName, 60)}`), text([
+        kv(t(locale, 'level.rank'), `#${input.rank}`),
+        kv(t(locale, 'level.level'), String(input.level)),
+        kv(t(locale, 'level.xp'), `${input.intoLevel.toLocaleString()} / ${input.needed.toLocaleString()}`),
+        progressBar(input.intoLevel, input.needed),
+        kv(t(locale, 'level.messages'), input.messages.toLocaleString())
+    ].join('\n'))).setThumbnailAccessory(new ThumbnailBuilder().setURL(input.avatarURL));
+    return card({
+        title: t(locale, 'level.card.title'),
+        color: Colors.leveling,
+        extra: [
+            section
+        ],
+        footer: t(locale, 'level.card.footer', {
+            xp: input.xp.toLocaleString()
+        })
+    });
+}
+export function profileCard(input) {
+    const { locale } = input;
+    const section = new SectionBuilder().addTextDisplayComponents(text(`## ${emo('money_bag')} ${sanitizeUserText(input.displayName, 60)}`), text([
+        kv(t(locale, 'economy.balance'), money(input.balance, locale)),
+        kv(t(locale, 'economy.wagered'), money(input.totalWagered, locale)),
+        kv(t(locale, 'economy.won'), money(input.totalWon, locale)),
+        kv(t(locale, 'economy.games'), input.gamesPlayed.toLocaleString()),
+        kv(t(locale, 'economy.streak'), String(input.dailyStreak))
+    ].join('\n'))).setThumbnailAccessory(new ThumbnailBuilder().setURL(input.avatarURL));
+    return card({
+        title: t(locale, 'economy.profile.title'),
+        color: Colors.economy,
+        extra: [
+            section
+        ]
+    });
+}
+export function economyLeaderboardCard(input) {
+    const { locale } = input;
+    const lines = input.rows.length === 0 ? [
+        t(locale, 'leaderboard.empty')
+    ] : input.rows.map((r, i)=>`${medal(i)} <@${r.userId}> — ${money(r.balance, locale)}`);
+    return card({
+        title: `${emo('trophy')} ${t(locale, 'leaderboard.economy.title')}`,
+        color: Colors.economy,
+        lines,
+        footer: t(locale, 'leaderboard.page', {
+            page: input.page
+        })
+    });
+}
+export function levelLeaderboardCard(input) {
+    const { locale } = input;
+    const lines = input.rows.length === 0 ? [
+        t(locale, 'leaderboard.empty')
+    ] : input.rows.map((r, i)=>`${medal(i)} <@${r.userId}> — ${t(locale, 'level.levelShort', {
+            level: r.level
+        })} (${r.xp.toLocaleString()} XP)`);
+    return card({
+        title: `${emo('chart')} ${t(locale, 'leaderboard.level.title')}`,
+        color: Colors.leveling,
+        lines,
+        footer: t(locale, 'leaderboard.page', {
+            page: input.page
+        })
+    });
+}
+function slotReels(reels) {
+    return reels.map((id)=>emo(SYMBOL_BY_ID[id].emoji)).join(' │ ');
+}
+export function slotsSpinCard(input) {
+    const { locale } = input;
+    const lines = [
+        ...input.reels ? [
+            `${emo('slot_machine')} ${slotReels(input.reels)}`
+        ] : [],
+        kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
+        `${t(locale, 'gambling.slots.spinning')}${'.'.repeat(input.frame % 3 + 1)}`
+    ];
+    return card({
+        title: `${emo('slot_machine')} ${t(locale, 'gambling.slots.title')} — ${sanitizeUserText(input.displayName, 40)}`,
+        color: Colors.economy,
+        lines,
+        extra: gifExtra(input.gifUrl)
+    });
+}
+export function slotsCard(input) {
+    const { locale, result } = input;
+    const won = result.payout > 0;
+    const lines = [
+        `${emo('slot_machine')} ${slotReels(result.reels)}`,
+        kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
+        kv(won ? t(locale, 'gambling.win') : t(locale, 'gambling.lose'), won ? money(result.payout, locale) : money(input.bet, locale)),
+        kv(t(locale, 'economy.balance'), money(input.balance, locale))
+    ];
+    return card({
+        title: `${emo('slot_machine')} ${t(locale, 'gambling.slots.title')} — ${sanitizeUserText(input.displayName, 40)}`,
+        color: won ? Colors.win : Colors.loss,
+        lines
+    });
+}
+function gifExtra(url) {
+    return url ? [
+        new MediaGalleryBuilder().addItems((item)=>item.setURL(url))
+    ] : [];
+}
+export function coinflipSpinCard(input) {
+    const { locale } = input;
+    const pick = input.pick === 'heads' ? t(locale, 'gambling.coinflip.heads') : t(locale, 'gambling.coinflip.tails');
+    const lines = [
+        kv(t(locale, 'gambling.coinflip.pick'), `${emo(input.pick === 'heads' ? 'coin_heads' : 'coin_tails')} ${pick}`),
+        kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
+        `${t(locale, 'gambling.coinflip.flipping')}${'.'.repeat(input.frame % 3 + 1)}`
+    ];
+    return card({
+        title: `${emo('dice')} ${t(locale, 'gambling.coinflip.title')} — ${sanitizeUserText(input.displayName, 40)}`,
+        color: Colors.economy,
+        lines,
+        extra: gifExtra(input.gifUrl)
+    });
+}
+export function coinflipCard(input) {
+    const { locale, result } = input;
+    const sideEmoji = result.side === 'heads' ? emo('coin_heads') : emo('coin_tails');
+    const lines = [
+        kv(t(locale, 'gambling.coinflip.pick'), result.pick === 'heads' ? t(locale, 'gambling.coinflip.heads') : t(locale, 'gambling.coinflip.tails')),
+        kv(t(locale, 'gambling.coinflip.result'), `${sideEmoji} ${result.side === 'heads' ? t(locale, 'gambling.coinflip.heads') : t(locale, 'gambling.coinflip.tails')}`),
+        kv(t(locale, 'gambling.bet'), money(result.payout > 0 ? result.payout : 0, locale)),
+        kv(t(locale, 'economy.balance'), money(input.balance, locale))
+    ];
+    return card({
+        title: `${emo('dice')} ${t(locale, 'gambling.coinflip.title')} — ${sanitizeUserText(input.displayName, 40)}`,
+        color: result.won ? Colors.win : Colors.loss,
+        lines
+    });
+}
+function cardLabel(card, _locale) {
+    return emo(cardEmojiName(card.suit, card.rank.toLowerCase()));
+}
+export function blackjackCard(input) {
+    const { locale, game, settlement } = input;
+    const awaiting = game.status === 'awaiting' && !settlement;
+    const dealerCards = awaiting ? [
+        cardLabel(game.dealer[0], locale),
+        `${emo('card_back')}`
+    ] : game.dealer.map((c)=>cardLabel(c, locale));
+    const playerCards = game.player.map((c)=>cardLabel(c, locale));
+    const dealerTotal = awaiting ? handValue([
+        game.dealer[0]
+    ]).total : handValue(game.dealer).total;
+    const lines = [
+        `${t(locale, 'blackjack.dealer')}: ${dealerCards.join(' ')} (${dealerTotal})`,
+        `${t(locale, 'blackjack.you')}: ${playerCards.join(' ')} (${handValue(game.player).total})`,
+        kv(t(locale, 'gambling.bet'), money(game.stake, locale))
+    ];
+    if (settlement) {
+        lines.push(kv(t(locale, 'blackjack.outcome'), t(locale, `blackjack.outcome.${settlement.outcome}`)), kv(settlement.net >= 0 ? t(locale, 'gambling.win') : t(locale, 'gambling.lose'), money(Math.abs(settlement.net), locale)), kv(t(locale, 'economy.balance'), money(input.balance, locale)));
+    } else if (isBlackjack(game.player)) {
+        lines.push(t(locale, 'blackjack.blackjack'));
+    }
+    const rows = [];
+    if (awaiting) {
+        rows.push(row(btn(`bj:${game.id}:hit`, t(locale, 'blackjack.hit'), ButtonStyle.Primary), btn(`bj:${game.id}:stand`, t(locale, 'blackjack.stand'), ButtonStyle.Secondary), btn(`bj:${game.id}:double`, t(locale, 'blackjack.double'), ButtonStyle.Success, game.doubled || game.player.length !== 2)));
+    }
+    return card({
+        title: `${emo('spade')} ${t(locale, 'blackjack.title')} — ${sanitizeUserText(input.displayName, 40)}`,
+        color: settlement ? settlement.net > 0 ? Colors.win : settlement.net < 0 ? Colors.loss : Colors.neutral : Colors.neutral,
+        lines,
+        rows,
+        footer: awaiting ? t(locale, 'blackjack.footer') : undefined
+    });
+}
+export function dropCard(input) {
+    return card({
+        title: `${emo('tada')} ${t(input.locale, 'drop.title')}`,
+        color: Colors.economy,
+        lines: [
+            t(input.locale, 'drop.body', {
+                amount: input.amount.toLocaleString()
+            }),
+            t(input.locale, 'drop.hint')
+        ],
+        rows: [
+            row(new ButtonBuilder().setCustomId(`drop:claim:${input.id}`).setLabel(t(input.locale, 'drop.button')).setStyle(ButtonStyle.Success).setEmoji(buttonEmoji('money_bag')))
+        ]
+    });
+}
+export function payConfirmCard(input) {
+    const { locale } = input;
+    return card({
+        title: `${emo('money_wings')} ${t(locale, 'economy.pay.confirm.title')}`,
+        color: Colors.economy,
+        lines: [
+            t(locale, 'economy.pay.confirm.body', {
+                amount: input.amount.toLocaleString(),
+                target: `<@${input.targetId}>`,
+                received: input.received.toLocaleString(),
+                tax: input.tax.toLocaleString()
+            }),
+            t(locale, 'economy.pay.confirm.warning')
+        ],
+        rows: [
+            row(btn(`pay:confirm:${input.id}`, t(locale, 'common.confirm'), ButtonStyle.Success), btn(`pay:cancel:${input.id}`, t(locale, 'common.cancel'), ButtonStyle.Danger))
+        ]
+    });
+}
+export function payResultCard(input) {
+    const { locale } = input;
+    return card({
+        title: `${emo('money_wings')} ${t(locale, 'economy.pay.title')}`,
+        color: Colors.win,
+        lines: [
+            t(locale, 'economy.pay.body', {
+                amount: input.amount.toLocaleString(),
+                target: `<@${input.targetId}>`,
+                received: input.received.toLocaleString(),
+                tax: input.tax.toLocaleString()
+            }),
+            kv(t(locale, 'economy.balance'), money(input.balance, locale))
+        ]
+    });
+}
+export function aiStatsCard(input) {
+    const { locale } = input;
+    const lines = [
+        kv(t(locale, 'ai.stats.user'), `${input.userRequests}`),
+        kv(t(locale, 'ai.stats.guild'), `${input.guildRequests} / ${input.guildCap}`),
+        progressBar(input.guildRequests, input.guildCap),
+        kv(t(locale, 'ai.stats.global'), `${input.globalTokens.toLocaleString()} / ${input.globalBudget.toLocaleString()}`),
+        kv(t(locale, 'ai.stats.model'), input.model),
+        kv(t(locale, 'ai.stats.breaker'), input.breakerOpen ? t(locale, 'ai.stats.open') : t(locale, 'ai.stats.closed'))
+    ];
+    if (input.top.length > 0) {
+        lines.push('', t(locale, 'ai.stats.top'));
+        for (const [i, u] of input.top.entries()){
+            lines.push(`${medal(i)} <@${u.userId}> — ${u.requests}`);
+        }
+    }
+    return card({
+        title: `${emo('robot')} ${t(locale, 'ai.stats.title')}`,
+        color: Colors.ai,
+        lines
+    });
+}
+export function helpCard(input) {
+    const { locale } = input;
+    const lines = [];
+    for (const g of input.groups){
+        lines.push(`**${g.title}**`);
+        for (const item of g.items)lines.push(`\`/${item.name}\` — ${truncate(item.description, 80)}`);
+        lines.push('');
+    }
+    return card({
+        title: `${emo('robot')} ${t(locale, 'help.title')}`,
+        color: Colors.ai,
+        lines,
+        footer: t(locale, 'help.footer'),
+        selectRows: input.selectRow ? [
+            input.selectRow
+        ] : []
+    });
+}
+export function simpleCard(input) {
+    return card({
+        title: input.title,
+        color: input.color ?? Colors.neutral,
+        lines: [
+            input.body
+        ]
+    });
+}
+export function levelUpCard(input) {
+    return card({
+        title: `${emo('tada')} ${t(input.locale, 'level.up.title')}`,
+        color: Colors.leveling,
+        lines: [
+            t(input.locale, 'level.up.body', {
+                user: `<@${input.userId}>`,
+                level: input.level
+            })
+        ]
+    });
+}
+export function giveawayCard(input) {
+    const { locale } = input;
+    const winners = input.winnerIds ?? [];
+    const lines = [
+        `**${sanitizeUserText(input.prize, 200)}**`,
+        kv(t(locale, 'giveaway.card.host'), `<@${input.hostId}>`),
+        kv(t(locale, 'giveaway.card.winners'), `${input.winnerCount}`),
+        kv(t(locale, 'giveaway.card.entries'), `${input.entries}`)
+    ];
+    if (input.ended) {
+        lines.push(kv(t(locale, 'giveaway.card.status'), t(locale, 'giveaway.card.ended')));
+        lines.push(winners.length > 0 ? t(locale, 'giveaway.card.won', {
+            winners: winners.map((id)=>`<@${id}>`).join(', ')
+        }) : t(locale, 'giveaway.card.noEntries'));
+    } else {
+        lines.push(kv(t(locale, 'giveaway.card.ends'), `<t:${Math.floor(input.endsAt / 1000)}:R>`));
+    }
+    const button = new ButtonBuilder().setCustomId(`giveaway:enter:${input.giveawayId}`).setLabel(t(locale, input.ended ? 'giveaway.button.ended' : 'giveaway.button.enter')).setStyle(input.ended ? ButtonStyle.Secondary : ButtonStyle.Success).setEmoji(buttonEmoji('ticket')).setDisabled(Boolean(input.ended));
+    return card({
+        title: `${emo(input.ended ? 'party_face' : 'gift')} ${t(locale, 'giveaway.card.title')}`,
+        color: input.ended ? Colors.win : Colors.economy,
+        lines,
+        rows: [
+            row(button)
+        ],
+        ...winners.length > 0 ? {
+            mentions: winners
+        } : {}
+    });
+}

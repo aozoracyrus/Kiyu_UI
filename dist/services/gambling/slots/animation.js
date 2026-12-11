@@ -1,0 +1,28 @@
+import { SLOT_SYMBOLS } from './constants.js';
+/** Symbols advance per frame so the reel reads as motion, not a random reshuffle. */ const STEP = 3;
+function same(a, b) {
+    return a.length === b.length && a.every((id, i)=>id === b[i]);
+}
+function advance(frame, steps) {
+    return frame.map((id, reel)=>{
+        const index = SLOT_SYMBOLS.findIndex((symbol)=>symbol.id === id);
+        return SLOT_SYMBOLS[(index + steps + reel) % SLOT_SYMBOLS.length].id;
+    });
+}
+/** Cosmetic reel frames; the real outcome is already fixed by playSlots. */ export function spinFrames(result, options = {}) {
+    const rng = options.rng ?? Math.random;
+    const count = Math.max(1, options.frames ?? 3);
+    const total = SLOT_SYMBOLS.length;
+    const offsets = result.map(()=>Math.floor(rng() * total));
+    const frames = [];
+    for(let f = 0; f < count; f++){
+        let frame = offsets.map((offset, reel)=>SLOT_SYMBOLS[(offset + f * STEP + reel) % total].id);
+        for(let attempt = 0; attempt < total; attempt++){
+            const previous = frames.at(-1);
+            if (!same(frame, result) && !(previous && same(frame, previous))) break;
+            frame = advance(frame, 1);
+        }
+        frames.push(frame);
+    }
+    return frames;
+}

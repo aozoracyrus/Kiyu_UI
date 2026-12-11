@@ -91,5 +91,8 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
 - Scope gate: no `EmbedBuilder`, no HTTP server/dashboard, no prefix parsing, no forbidden gameplay
   commands. Tests enforce this.
 - Build uses **swc** (`swc src scripts -d dist --strip-leading-paths`, config in `.swcrc`) so it stays
-  under ~150 MB RSS — `tsc` needs ~600 MB and OOMs on 512 MB hosting panels. `npm run typecheck` still runs
+  under ~150 MB RSS — `tsc` needs ~600 MB and OOMs on hosting panels. `npm run typecheck` still runs
   `tsc --noEmit`; run it before committing. Emit is flat: `dist/index.js`, `dist/commands/...`.
+- **`dist/` is committed on purpose**: hosts with ~1 GB disks cannot afford devDependencies. After any
+  `src/` or `scripts/` change run `npm run build` and include `dist/` in the commit; servers then only
+  run `npm ci --omit=dev`. `npm start` no longer builds (no `prestart`).

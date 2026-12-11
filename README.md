@@ -97,6 +97,21 @@ cp .env.example .env
 
 Intents used by the code: `Guilds`, `GuildMembers`, `GuildMessages`, `MessageContent`.
 
+### Deploying without devDependencies
+
+`dist/` is committed, so a server never needs to build. Minimal-footprint deploy (fits a 1 GB
+panel where devDependencies would not):
+
+```bash
+git pull origin main
+npm ci --omit=dev     # ~78 MB instead of ~182 MB
+npm cache clean --force
+node dist/index.js    # or point the panel's startup at this file
+```
+
+Remember to run `npm run build` before committing any `src/` change, otherwise the committed
+`dist/` drifts from the source.
+
 ### 4. Environment
 
 ```dotenv
@@ -163,7 +178,7 @@ Commit the generated PNGs and manifests so deployments are reproducible.
 
 ```bash
 npm run dev      # tsx watch
-npm run build    # swc → dist/ (fast, ~150 MB RAM — safe on 512 MB panels)
+npm run build    # swc → dist/ (~150 MB RAM); dist/ is committed
 npm start        # node dist/index.js
 ```
 

@@ -1,0 +1,22 @@
+import { EmojiAssetModel } from '../models/index.js';
+export async function upsertEmoji(asset) {
+    await EmojiAssetModel.updateOne({
+        name: asset.name
+    }, {
+        $set: asset
+    }, {
+        upsert: true
+    }).exec();
+}
+export async function allEmojis() {
+    return EmojiAssetModel.find({}).lean().exec();
+}
+export async function loadEmojiMap() {
+    const assets = await allEmojis();
+    const map = {};
+    for (const a of assets)map[a.name] = {
+        id: a.emojiId,
+        animated: a.animated
+    };
+    return map;
+}
