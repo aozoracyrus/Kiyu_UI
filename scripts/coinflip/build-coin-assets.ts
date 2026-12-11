@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
@@ -37,12 +37,12 @@ type RGB = readonly [number, number, number];
 const COIN_SIZE = 128;
 const COIN_RADIUS = 62;
 const GOLD_LIGHT: RGB = [255, 232, 168];
-const GOLD_MID: RGB = [240, 190, 80];
 const GOLD_DARK: RGB = [176, 116, 24];
 const RIM_LIGHT: RGB = [255, 214, 120];
 const RIM_DARK: RGB = [150, 94, 18];
+const FACE_RADIUS = 0.76;
 const ENGRAVE: RGB = [196, 146, 52];
-const ENGRAVE_LIGHT: RGB = [255, 246, 206];
+const ENGRAVE_DEEP: RGB = [124, 80, 18];
 
 const TOSS_WIDTH = 112;
 const TOSS_HEIGHT = 112;
@@ -62,50 +62,56 @@ function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-function segmentDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const length = dx * dx + dy * dy;
-  const t = length === 0 ? 0 : clamp01(((px - ax) * dx + (py - ay) * dy) / length);
-  const cx = ax + dx * t;
-  const cy = ay + dy * t;
-  return Math.hypot(px - cx, py - cy);
+interface Image {
+  width: number;
+  height: number;
+  data: Uint8Array;
 }
 
-function ringDistance(u: number, v: number, cx: number, cy: number, radius: number): number {
-  return Math.abs(Math.hypot(u - cx, v - cy) - radius);
-}
+let AVATAR: Image | null = null;
 
-const HAIR_STRANDS: [number, number, number, number][] = [
-  [-0.74, -0.6, -0.34, -0.28],
-  [-0.56, -0.78, -0.18, -0.42],
-  [-0.14, -0.86, 0.04, -0.46],
-  [0.22, -0.82, 0.36, -0.34],
-  [0.56, -0.7, 0.44, -0.28],
-];
-
-/** Distance to the engraved chibi face strokes, in coin units. */
-function faceDistance(u: number, v: number): number {
-  let best = Infinity;
-  const add = (distance: number): void => {
-    best = Math.min(best, distance);
-  };
-
-  add(ringDistance(u, v, 0, 0, 0.84));
-  add(ringDistance(u, v, -0.31, -0.02, 0.16));
-  add(ringDistance(u, v, 0.31, -0.02, 0.16));
-  if (v > 0.3) {
-    add(ringDistance(u, v, -0.06, 0.3, 0.065));
-    add(ringDistance(u, v, 0.06, 0.3, 0.065));
+/** u, v in [-1, 1]; returns RGB sampled from the avatar. */
+function sampleAvatar(u: number, v: number): RGB {
+  const image = AVATAR!;
+  const x = Math.max(0, Math.min(image.width - 1, (u * 0.5 + 0.5) * (image.width - 1)));
+  const y = Math.max(0, Math.min(image.height - 1, (v * 0.5 + 0.5) * (image.height - 1)));
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const x1 = Math.min(image.width - 1, x0 + 1);
+  const y1 = Math.min(image.height - 1, y0 + 1);
+  const fx = x - x0;
+  const fy = y - y0;
+  const at = (px: number, py: number, c: number): number => image.data[(py * image.width + px) * 4 + c]!;
+  const out: number[] = [];
+  for (let c = 0; c < 3; c++) {
+    const top = at(x0, y0, c) * (1 - fx) + at(x1, y0, c) * fx;
+    const bottom = at(x0, y1, c) * (1 - fx) + at(x1, y1, c) * fx;
+    out.push(top * (1 - fy) + bottom * fy);
   }
-  if (v > 0.42) add(ringDistance(u, v, 0, 0.42, 0.24));
-  add(segmentDistance(u, v, 0, 0.42, 0, 0.66));
-  if (v < -0.3) add(ringDistance(u, v, 0, -0.05, 0.8));
-  if (v > -0.36) add(ringDistance(u, v, 0, 0.02, 0.63));
-  add(segmentDistance(u, v, 0.04, -0.9, 0.02, -0.36));
-  for (const [ax, ay, bx, by] of HAIR_STRANDS) add(segmentDistance(u, v, ax, ay, bx, by));
+  return [out[0]!, out[1]!, out[2]!];
+}
 
-  return best;
+/** Avatar face crop, in normalized image coordinates. */
+const FACE_CENTER_X = 0.53;
+const FACE_CENTER_Y = 0.53;
+const FACE_SPAN = 0.31;
+
+function faceLuminance(u: number, v: number): number {
+  const fu = FACE_CENTER_X + (u / FACE_RADIUS) * FACE_SPAN;
+  const fv = FACE_CENTER_Y + (v / FACE_RADIUS) * FACE_SPAN;
+  const rgb = sampleAvatar(fu * 2 - 1, fv * 2 - 1);
+  return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+}
+
+/** Stamps the avatar face into the gold: luminance sets the relief, edges become engraved lines. */
+function faceColor(u: number, v: number): RGB {
+  const tone = clamp01((faceLuminance(u, v) - 0.1) / 0.85);
+  const base = mix(ENGRAVE, GOLD_LIGHT, Math.pow(tone, 1.3));
+  const eps = 0.02;
+  const gx = faceLuminance(u + eps, v) - faceLuminance(u - eps, v);
+  const gy = faceLuminance(u, v + eps) - faceLuminance(u, v - eps);
+  const edge = clamp01(Math.hypot(gx, gy) * 3.2);
+  return mix(base, ENGRAVE_DEEP, edge);
 }
 
 function coinPixel(u: number, v: number, heads: boolean): { color: RGB; alpha: number } | null {
@@ -120,12 +126,10 @@ function coinPixel(u: number, v: number, heads: boolean): { color: RGB; alpha: n
     color = mix(RIM_LIGHT, RIM_DARK, shade);
     if (d2 > 0.95) color = mix(color, [90, 56, 10], 0.5);
   } else if (heads) {
-    color = mix(GOLD_LIGHT, GOLD_MID, 0.18 + shade * 0.42);
-    const distance = faceDistance(u, v);
-    if (distance < 0.05) color = mix(color, ENGRAVE_LIGHT, 0.28 * (1 - distance / 0.05));
-    if (distance < 0.019) color = mix(color, ENGRAVE, 0.9);
-    if (Math.hypot(u + 0.25, v + 0.09) < 0.032) color = mix(color, ENGRAVE_LIGHT, 0.85);
-    if (Math.hypot(u - 0.25, v + 0.09) < 0.032) color = mix(color, ENGRAVE_LIGHT, 0.85);
+    color = faceColor(u, v);
+    const ring = Math.abs(Math.sqrt(d2) - FACE_RADIUS);
+    if (ring < 0.02) color = mix(ENGRAVE, GOLD_DARK, 0.4);
+    else if (ring < 0.045) color = mix(color, GOLD_LIGHT, 0.3);
   } else if (d2 > 0.52 && d2 < 0.6) {
     color = mix(color, GOLD_DARK, 0.35);
   }
@@ -237,6 +241,9 @@ function renderTossFrames(): Uint8Array[] {
 }
 
 async function main(): Promise<void> {
+  const avatarPng = PNG.sync.read(await readFile(join(ASSETS, 'avatar.png')));
+  AVATAR = { width: avatarPng.width, height: avatarPng.height, data: avatarPng.data };
+
   await mkdir(ASSETS, { recursive: true });
   await writeFile(join(ASSETS, 'heads.png'), renderStatic(true));
   await writeFile(join(ASSETS, 'tails.png'), renderStatic(false));

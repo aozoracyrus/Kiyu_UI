@@ -25,7 +25,7 @@ Every response is a **Components V2** card. There is **no web dashboard** and **
 | Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
 | Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
 | i18n | Vietnamese + English, per-guild locale, all copy in `locales/*.json` |
-| Emoji | 90 application emojis (52-card deck + UI icons, Twemoji slot symbols, engraved coin face), unicode fallback |
+| Emoji | 90 application emojis (52-card deck + UI icons, Twemoji slot symbols, avatar-engraved coin face), unicode fallback |
 
 ---
 
@@ -62,7 +62,7 @@ scripts/
   coinflip/             builds the cracked coin faces and toss GIF
 assets/emojis/          generated PNGs + manifest.json + generated.json
 assets/slots/           spin.gif used by /slots
-assets/coin/            heads.png, tails.png, toss.gif
+assets/coin/            avatar.png, heads.png, tails.png, toss.gif
 tests/                  unit + scope-gate tests
 ```
 
@@ -137,12 +137,12 @@ npm run emojis:list                # print the manifest (and registered app emoj
 npm run emojis:sync                # upload missing emojis, persist IDs, write generated.json
 npm run emojis:sync -- --force     # delete + re-upload every emoji
 npm run slots:gif                  # rebuild assets/slots/spin.gif from the slot emojis
-npm run coin:assets                # rebuild coin faces + toss.gif
+npm run coin:assets                # rebuild coin faces + toss.gif from assets/coin/avatar.png
 ```
 
 Artwork is generated procedurally (`scripts/emoji/render.ts`) as 128×128 PNGs, except the eight slot
 symbols (vendored Twemoji, CC-BY 4.0, `assets/emojis/vendor/twemoji/CREDIT.md`) and the two coin faces
-(`assets/coin/heads.png` with an engraved chibi face, `tails.png` blank).
+(`assets/coin/heads.png` engraved from `assets/coin/avatar.png`, `tails.png` blank).
 No network fetch is required at build or boot time. The script uploads them as **application emojis**, so the bot needs
 zero server emoji slots. If an emoji is missing or deleted, `emo()` degrades to its unicode fallback
 without throwing. `assets/emojis/generated.json` is read at boot; `assets/emojis/manifest.json` is the
