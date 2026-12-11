@@ -50,7 +50,7 @@ const TOSS_HEIGHT = 112;
 const TOSS_FRAMES = 18;
 const TOSS_DELAY_MS = 55;
 const TOSS_COIN_RADIUS = 44;
-const TOSS_EDGE_MIN = 0.24;
+const TOSS_THICKNESS = TOSS_COIN_RADIUS * 0.24;
 const SUPERSAMPLE = 2;
 
 const ASSETS = join(process.cwd(), 'assets', 'coin');
@@ -125,10 +125,10 @@ function coinPixel(u: number, v: number, heads: boolean, edge = false): { color:
   let color: RGB;
 
   if (edge) {
-    color = mix(RIM_LIGHT, RIM_DARK, shade);
-    if (Math.abs(v) > 0.55) color = mix(color, [128, 80, 14], 0.55);
-    else if (Math.abs(v) < 0.2) color = mix(color, [255, 244, 200], 0.35);
-    color = mix(color, [150, 96, 20], Math.abs(u) * 0.55);
+    color = mix([252, 224, 150], [196, 138, 46], shade);
+    if (v > 0.78) color = mix(color, [160, 100, 24], 0.45);
+    else if (v < -0.5) color = mix(color, [255, 240, 190], 0.4);
+    color = mix(color, [205, 150, 60], Math.abs(u) * 0.25);
     return { color, alpha };
   }
 
@@ -246,20 +246,35 @@ function renderTossFrames(): Uint8Array[] {
     const cy = TOSS_HEIGHT / 2;
     const theta = t * Math.PI * 2 * 2;
     const cos = Math.cos(theta);
-    const edge = Math.abs(cos) < TOSS_EDGE_MIN;
-    const ry = TOSS_COIN_RADIUS * Math.max(TOSS_EDGE_MIN, Math.abs(cos));
+    const ry = TOSS_COIN_RADIUS * Math.max(0.05, Math.abs(cos));
     const heads = cos >= 0;
+    const cx = TOSS_WIDTH / 2;
+    const faceY = cy - TOSS_THICKNESS / 2;
 
     const layer = createLayer(TOSS_WIDTH * SUPERSAMPLE, TOSS_HEIGHT * SUPERSAMPLE);
-    drawCoin(
-      layer,
-      (TOSS_WIDTH * SUPERSAMPLE) / 2,
-      cy * SUPERSAMPLE,
-      TOSS_COIN_RADIUS * SUPERSAMPLE,
-      ry * SUPERSAMPLE,
-      heads,
-      edge,
-    );
+    const steps = Math.max(1, Math.ceil(TOSS_THICKNESS * SUPERSAMPLE));
+    for (let k = 0; k <= steps; k++) {
+      drawCoin(
+        layer,
+        cx * SUPERSAMPLE,
+        (faceY + (TOSS_THICKNESS * k) / steps) * SUPERSAMPLE,
+        TOSS_COIN_RADIUS * SUPERSAMPLE,
+        ry * SUPERSAMPLE,
+        heads,
+        true,
+      );
+    }
+    if (Math.abs(cos) > 0.15) {
+      drawCoin(
+        layer,
+        cx * SUPERSAMPLE,
+        faceY * SUPERSAMPLE,
+        TOSS_COIN_RADIUS * SUPERSAMPLE,
+        ry * SUPERSAMPLE,
+        heads,
+        false,
+      );
+    }
     frames.push(downsample(layer, TOSS_WIDTH, TOSS_HEIGHT));
   }
   return frames;
