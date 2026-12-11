@@ -6,6 +6,8 @@ import { Colors } from '../../ui/theme.js';
 import { sanitizeUserText } from '../../ui/sanitize.js';
 import { t } from '../../core/i18n.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
+import { can } from '../../core/permissions.js';
+import { UserError } from '../../types/errors.js';
 import type { Command } from '../../types/index.js';
 
 export default {
@@ -18,6 +20,7 @@ export default {
       o.setName('page').setDescription('Page number').setMinValue(1),
     ),
   async execute(interaction) {
+    if (!can(interaction, PermissionFlagsBits.ModerateMembers)) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const guildId = gid(interaction);
     const locale = await localeOf(interaction);

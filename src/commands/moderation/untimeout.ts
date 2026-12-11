@@ -4,7 +4,8 @@ import { getConfig } from '../../db/repositories/guildConfigRepo.js';
 import { caseCard, postModlog } from '../../services/moderation/moderationService.js';
 import { checkHierarchy } from '../../services/moderation/hierarchy.js';
 import { actorMember, guildOf, resolveTarget } from '../../core/cmdHelpers.js';
-import { HierarchyError } from '../../types/errors.js';
+import { HierarchyError, UserError } from '../../types/errors.js';
+import { can } from '../../core/permissions.js';
 import type { Command } from '../../types/index.js';
 
 export default {
@@ -16,6 +17,7 @@ export default {
     .addStringOption((o) => o.setName('reason').setDescription('Reason')),
   cooldownSeconds: 3,
   async execute(interaction) {
+    if (!can(interaction, PermissionFlagsBits.ModerateMembers)) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const guild = guildOf(interaction);
     const config = await getConfig(guild.id);

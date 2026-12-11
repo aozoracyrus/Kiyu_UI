@@ -5,6 +5,8 @@ import { emo, money } from '../../ui/emoji.js';
 import { Colors } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
+import { can } from '../../core/permissions.js';
+import { UserError } from '../../types/errors.js';
 import type { Command } from '../../types/index.js';
 
 export default {
@@ -31,6 +33,7 @@ export default {
         ),
     ),
   async execute(interaction) {
+    if (!can(interaction, PermissionFlagsBits.ManageGuild)) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const guildId = gid(interaction);
     const locale = await localeOf(interaction);

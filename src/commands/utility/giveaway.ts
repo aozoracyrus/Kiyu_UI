@@ -7,6 +7,7 @@ import {
 } from 'discord.js';
 import { t } from '../../core/i18n.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
+import { can } from '../../core/permissions.js';
 import { parseDuration } from '../../services/moderation/duration.js';
 import {
   GIVEAWAY_MAX_MS,
@@ -74,7 +75,7 @@ export default {
     const guildId = gid(interaction);
     const sub = interaction.options.getSubcommand();
 
-    if (sub !== 'list' && !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+    if (sub !== 'list' && !can(interaction, PermissionFlagsBits.ManageGuild)) {
       throw new UserError('common.error.permission');
     }
 

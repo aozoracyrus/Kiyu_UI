@@ -103,6 +103,7 @@ Intents used by the code: `Guilds`, `GuildMembers`, `GuildMessages`, `MessageCon
 DISCORD_TOKEN=
 DISCORD_CLIENT_ID=
 DEV_GUILD_ID=            # optional: instant guild-scoped command deploy
+BOT_OWNER_ID=            # optional: this user always passes permission checks
 
 MONGODB_URI=mongodb://127.0.0.1:27017/kiyui
 
@@ -126,6 +127,11 @@ are injected as environment variables at runtime.
 ```bash
 npm run deploy:commands
 ```
+
+`BOT_OWNER_ID` is a Discord user id that bypasses every runtime permission check (`src/core/permissions.ts`),
+so the bot owner can run admin/mod commands without Discord permissions. It does not change which commands
+Discord shows in the picker — that still follows each command's `default_member_permissions`, so grant the
+owner a role with the needed permission or enable the command under Server Settings → Integrations.
 
 With `DEV_GUILD_ID` set, commands deploy to that guild instantly. Without it they deploy globally
 (propagation can take up to an hour).

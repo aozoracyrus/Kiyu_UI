@@ -6,6 +6,7 @@ import { emo } from '../../ui/emoji.js';
 import { Colors } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
+import { can } from '../../core/permissions.js';
 import type { Command } from '../../types/index.js';
 
 const ACTIONS: XpAction[] = ['add', 'remove', 'set', 'reset'];
@@ -65,7 +66,7 @@ export default {
     const locale = await localeOf(interaction);
 
     if (interaction.options.getSubcommandGroup(false) === 'admin') {
-      if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+      if (!can(interaction, PermissionFlagsBits.ManageGuild)) {
         throw new Error('missing ManageGuild permission');
       }
       await interaction.deferReply();

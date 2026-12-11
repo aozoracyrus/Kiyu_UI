@@ -73,6 +73,9 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
   back to the default, so a stale `GEMINI_MODEL` never breaks replies. `ai.model` in the guild config is a
   nullable id set by `/ai model` (`default` clears it); the router resolves once and passes the id into
   `generate()` and the card footer.
+- Permissions: commands gate themselves with `can(interaction, permission)` from `src/core/permissions.ts`,
+  which always returns true for `BOT_OWNER_ID`. Never read `interaction.memberPermissions` directly in new
+  commands — use `can()` so the owner override stays consistent.
 - Metrics: `src/core/metrics.ts` counts commands/AI replies per UTC day for `/stats`.
 
 ## Conventions / gotchas

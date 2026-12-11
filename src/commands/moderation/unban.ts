@@ -3,6 +3,8 @@ import { createCase } from '../../db/repositories/modCaseRepo.js';
 import { getConfig } from '../../db/repositories/guildConfigRepo.js';
 import { caseCard, postModlog } from '../../services/moderation/moderationService.js';
 import { guildOf } from '../../core/cmdHelpers.js';
+import { can } from '../../core/permissions.js';
+import { UserError } from '../../types/errors.js';
 import type { Command } from '../../types/index.js';
 
 export default {
@@ -15,6 +17,7 @@ export default {
     )
     .addStringOption((o) => o.setName('reason').setDescription('Reason')),
   async execute(interaction) {
+    if (!can(interaction, PermissionFlagsBits.BanMembers)) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const guild = guildOf(interaction);
     const config = await getConfig(guild.id);

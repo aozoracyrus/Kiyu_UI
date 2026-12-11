@@ -17,6 +17,7 @@ const EnvSchema = z.object({
   DISCORD_TOKEN: z.string().default(''),
   DISCORD_CLIENT_ID: z.string().default(''),
   DEV_GUILD_ID: z.string().optional(),
+  BOT_OWNER_ID: z.string().optional(),
 
   MONGODB_URI: z.string().default('mongodb://127.0.0.1:27017/kiyui'),
 

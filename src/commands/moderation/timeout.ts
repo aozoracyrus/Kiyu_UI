@@ -4,6 +4,7 @@ import { caseCard } from '../../services/moderation/moderationService.js';
 import { formatDuration, parseDuration } from '../../services/moderation/duration.js';
 import { LIMITS } from '../../config/defaults.js';
 import { UserError } from '../../types/errors.js';
+import { can } from '../../core/permissions.js';
 import type { Command } from '../../types/index.js';
 
 export default {
@@ -18,6 +19,7 @@ export default {
     .addStringOption((o) => o.setName('reason').setDescription('Reason')),
   cooldownSeconds: 3,
   async execute(interaction) {
+    if (!can(interaction, PermissionFlagsBits.ModerateMembers)) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const reason = interaction.options.getString('reason') ?? '';
     const raw = interaction.options.getString('duration', true);

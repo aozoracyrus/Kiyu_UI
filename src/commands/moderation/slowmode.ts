@@ -7,6 +7,7 @@ import { Colors } from '../../ui/theme.js';
 import { t } from '../../core/i18n.js';
 import { guildOf } from '../../core/cmdHelpers.js';
 import { UserError } from '../../types/errors.js';
+import { can } from '../../core/permissions.js';
 import type { Command } from '../../types/index.js';
 
 export default {
@@ -23,6 +24,7 @@ export default {
         .setMaxValue(21_600),
     ),
   async execute(interaction) {
+    if (!can(interaction, PermissionFlagsBits.ManageChannels)) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const guild = guildOf(interaction);
     const config = await getConfig(guild.id);

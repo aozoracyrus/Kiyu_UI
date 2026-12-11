@@ -1,6 +1,8 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { moderateMember } from '../../services/moderation/moderate.js';
 import { caseCard } from '../../services/moderation/moderationService.js';
+import { can } from '../../core/permissions.js';
+import { UserError } from '../../types/errors.js';
 import type { Command } from '../../types/index.js';
 
 export default {
@@ -19,6 +21,7 @@ export default {
     ),
   cooldownSeconds: 3,
   async execute(interaction) {
+    if (!can(interaction, PermissionFlagsBits.BanMembers)) throw new UserError('common.error.permission');
     await interaction.deferReply();
     const reason = interaction.options.getString('reason') ?? '';
     const deleteDays = interaction.options.getInteger('delete_days') ?? 0;
