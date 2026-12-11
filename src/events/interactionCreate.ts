@@ -18,6 +18,7 @@ import { blackjackCard, payResultCard, simpleCard } from '../ui/cards.js';
 import { payStore } from '../services/economy/payConfirm.js';
 import { give } from '../services/economy/economyService.js';
 import { dropService } from '../services/drops/dropService.js';
+import { toggleEntry } from '../services/giveaway/giveawayService.js';
 import { actBlackjack, type BjAction } from '../services/gambling/gamblingService.js';
 import { recordCommand } from '../core/metrics.js';
 import { buildHelpCard } from '../commands/utility/help.js';
@@ -106,6 +107,33 @@ async function handleDropClaim(interaction: ButtonInteraction, id: string): Prom
       title: `${emo('tada')} ${t(locale, 'drop.claimed.title')}`,
       color: Colors.win,
       lines: [t(locale, 'drop.claimed.body', { amount: outcome.amount.toLocaleString() })],
+    }),
+  );
+}
+
+async function handleGiveawayEntry(interaction: ButtonInteraction, giveawayId: string): Promise<void> {
+  const locale = await safeLocale(interaction.guildId);
+  const outcome = await toggleEntry(giveawayId, interaction.user.id);
+
+  if (!outcome.ok) {
+    const key = outcome.reason === 'ended' ? 'giveaway.error.ended' : 'giveaway.error.missing';
+    await respond(interaction, notice(locale, t(locale, key)));
+    return;
+  }
+
+  await interaction.reply(
+    ephemeralCard({
+      title: `${emo(outcome.joined ? 'ticket' : 'warning')} ${t(
+        locale,
+        outcome.joined ? 'giveaway.enter.joined.title' : 'giveaway.enter.left.title',
+      )}`,
+      color: outcome.joined ? Colors.win : Colors.neutral,
+      lines: [
+        t(locale, outcome.joined ? 'giveaway.enter.joined.body' : 'giveaway.enter.left.body', {
+          prize: outcome.prize,
+          entries: outcome.entries,
+        }),
+      ],
     }),
   );
 }
@@ -228,6 +256,10 @@ async function handleButton(interaction: ButtonInteraction): Promise<void> {
 
   if (scope === 'drop' && parts[1] === 'claim' && parts[2]) {
     await handleDropClaim(interaction, parts[2]);
+    return;
+  }
+  if (scope === 'giveaway' && parts[1] === 'enter' && parts[2]) {
+    await handleGiveawayEntry(interaction, parts[2]);
     return;
   }
   if (scope === 'pay' && parts[1] && parts[2]) {

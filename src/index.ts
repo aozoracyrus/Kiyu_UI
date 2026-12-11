@@ -9,6 +9,7 @@ import { logger } from './core/logger.js';
 import { sweepPendingBets } from './db/repositories/pendingBetRepo.js';
 import { payStore } from './services/economy/payConfirm.js';
 import { blackjackStore } from './services/gambling/blackjack/store.js';
+import { stopGiveawayTimers, sweepOverdueGiveaways } from './services/giveaway/giveawayService.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const HOUSEKEEPING_MS = 60_000;
@@ -50,6 +51,7 @@ async function main(): Promise<void> {
     client.cooldowns.prune();
     payStore.prune();
     blackjackStore.prune();
+    void sweepOverdueGiveaways().catch((err: unknown) => logger.warn({ err }, 'giveaway sweep failed'));
   }, HOUSEKEEPING_MS);
   housekeeping.unref();
 
@@ -59,6 +61,7 @@ async function main(): Promise<void> {
     shuttingDown = true;
     logger.info({ signal }, 'shutting down');
     clearInterval(housekeeping);
+    stopGiveawayTimers();
     await client.destroy();
     await disconnectDb();
     process.exit(0);

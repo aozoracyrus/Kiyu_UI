@@ -30,6 +30,8 @@ export interface CardOptions {
   color?: number;
   footer?: string;
   rows?: ActionRowBuilder<ButtonBuilder>[];
+  /** User ids that may actually ping (everything else stays silent). */
+  mentions?: string[];
   selectRows?: ActionRowBuilder<StringSelectMenuBuilder>[];
   extra?: (TextDisplayBuilder | SeparatorBuilder | MediaGalleryBuilder | SectionBuilder)[];
 }
@@ -74,7 +76,7 @@ export function card(o: CardOptions): CardPayload {
   return {
     flags: MessageFlags.IsComponentsV2,
     components: [container],
-    allowedMentions: { parse: [] },
+    allowedMentions: { parse: [], ...(o.mentions?.length ? { users: o.mentions } : {}) },
   };
 }
 

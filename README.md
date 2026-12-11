@@ -24,6 +24,7 @@ Every response is a **Components V2** card. There is **no web dashboard** and **
 | AI | Gemini 2.5 Flash, per-user/per-guild/global quotas, cooldown, inflight guard, conversation memory with TTL, circuit breaker, `/ai enable`, `/ai channel`, `/ai persona`, `/ai budget`, `/ai reset`, `/ai stats` |
 | Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
 | Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
+| Giveaways | `/giveaway create` (prize, duration, winners, channel), entry button with join/leave toggle, live entry count, `/giveaway end`, `/giveaway reroll`, `/giveaway list`; timers resume after a restart |
 | i18n | Vietnamese + English, per-guild locale, all copy in `locales/*.json` |
 | Emoji | 99 application emojis (52-card deck + UI icons, Twemoji slot symbols and giveaway icons, avatar-engraved coin face), unicode fallback |
 
@@ -187,6 +188,13 @@ Configuration and utility:
 
 - `/config view|locale|ai|leveling|economy|logs`, `/setup`
 - `/help`, `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar`
+
+Giveaways:
+
+- `/giveaway create prize duration [winners] [channel]`, `/giveaway end id`, `/giveaway reroll id`, `/giveaway list`
+- The entry button toggles: click to join, click again to leave. Winners are drawn with the crypto RNG
+  and ping only the winners (`allowedMentions.users`). Running giveaways are stored in Mongo and their
+  timers are rebuilt at boot.
 
 Out-of-scope gameplay (`/shop`, `/pet`, `/hunt`, `/buy`, `/inventory`, …) does not exist and is blocked
 by the scope-gate test.

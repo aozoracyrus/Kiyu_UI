@@ -50,6 +50,14 @@ Runtime needs `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `MONGODB_URI`; AI also needs
   `npm run coin:assets`) then edits in the result; the faces `coin_heads` (avatar face engraved from `assets/coin/avatar.png`) and `coin_tails`
   (blank) are vendored PNGs under `assets/coin/`, so re-upload them with
   `npm run emojis:sync -- --force` after a rebuild.
+- Giveaways: `src/db/models/Giveaway.ts` (collection keyed by `giveawayId`, `messageId` nullable) plus
+  `src/services/giveaway/giveawayService.ts` (create, toggle entry, end, reroll, list, resume). Timers
+  are `setTimeout(...).unref()` per giveaway and are rebuilt in `src/events/ready.ts` via
+  `resumeGiveaways(client)`; message edits are coalesced (1.2s) by `refreshMessage`. The entry button
+  is `giveaway:enter:<giveawayId>` and is routed in `src/events/interactionCreate.ts`. Winner pings
+  opt in through `CardOptions.mentions` (added to `src/ui/cv2.ts`); everything else stays `parse: []`.
+  Commands defer ephemeral (`deferReply({ flags: MessageFlags.Ephemeral })`) and then `editReply` a
+  `card()` payload, because the ephemeral flag cannot be re-sent on edit.
 - Metrics: `src/core/metrics.ts` counts commands/AI replies per UTC day for `/stats`.
 
 ## Conventions / gotchas

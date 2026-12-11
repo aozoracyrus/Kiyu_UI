@@ -6,3 +6,4 @@ export { AiConversationModel, type AiConversationShape, type ConversationTurn } 
 export { AiUsageDailyModel, type AiUsageDailyShape, type UsageScope } from './AiUsageDaily.js';
 export { PendingBetModel, type PendingBetShape } from './PendingBet.js';
 export { EmojiAssetModel, type EmojiAssetShape } from './EmojiAsset.js';
+export { GiveawayModel, type GiveawayShape, type GiveawayStatus } from './Giveaway.js';

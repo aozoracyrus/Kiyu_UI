@@ -469,3 +469,50 @@ export function levelUpCard(input: {
     lines: [t(input.locale, 'level.up.body', { user: `<@${input.userId}>`, level: input.level })],
   });
 }
+
+export function giveawayCard(input: {
+  locale: Locale;
+  giveawayId: string;
+  prize: string;
+  hostId: string;
+  winnerCount: number;
+  endsAt: number;
+  entries: number;
+  winnerIds?: string[];
+  ended?: boolean;
+}): CardPayload {
+  const { locale } = input;
+  const winners = input.winnerIds ?? [];
+  const lines = [
+    `**${sanitizeUserText(input.prize, 200)}**`,
+    kv(t(locale, 'giveaway.card.host'), `<@${input.hostId}>`),
+    kv(t(locale, 'giveaway.card.winners'), `${input.winnerCount}`),
+    kv(t(locale, 'giveaway.card.entries'), `${input.entries}`),
+  ];
+
+  if (input.ended) {
+    lines.push(kv(t(locale, 'giveaway.card.status'), t(locale, 'giveaway.card.ended')));
+    lines.push(
+      winners.length > 0
+        ? t(locale, 'giveaway.card.won', { winners: winners.map((id) => `<@${id}>`).join(', ') })
+        : t(locale, 'giveaway.card.noEntries'),
+    );
+  } else {
+    lines.push(kv(t(locale, 'giveaway.card.ends'), `<t:${Math.floor(input.endsAt / 1000)}:R>`));
+  }
+
+  const button = new ButtonBuilder()
+    .setCustomId(`giveaway:enter:${input.giveawayId}`)
+    .setLabel(t(locale, input.ended ? 'giveaway.button.ended' : 'giveaway.button.enter'))
+    .setStyle(input.ended ? ButtonStyle.Secondary : ButtonStyle.Success)
+    .setEmoji(buttonEmoji('ticket'))
+    .setDisabled(Boolean(input.ended));
+
+  return card({
+    title: `${emo(input.ended ? 'party_face' : 'gift')} ${t(locale, 'giveaway.card.title')}`,
+    color: input.ended ? Colors.win : Colors.economy,
+    lines,
+    rows: [row(button)],
+    ...(winners.length > 0 ? { mentions: winners } : {}),
+  });
+}
