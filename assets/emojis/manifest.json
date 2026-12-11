@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11T11:14:19.950Z",
-  "note": "Slot symbols use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); coin faces are built from assets/coin/avatar.png; all other artwork is generated procedurally by scripts/emoji/render.ts.",
+  "generatedAt": "2026-12-11T11:46:21.460Z",
+  "note": "Slot symbols and giveaway icons use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); coin faces are built from assets/coin/avatar.png; all other artwork is generated procedurally by scripts/emoji/render.ts.",
   "emojis": [
     {
       "name": "kcoin",
@@ -336,6 +336,114 @@
       ],
       "source": "procedural",
       "shape": "burst"
+    },
+    {
+      "name": "gift",
+      "unicode": "🎁",
+      "codepoint": "1f381",
+      "keywords": [
+        "giveaway",
+        "prize",
+        "present"
+      ],
+      "source": "twemoji",
+      "shape": "gift"
+    },
+    {
+      "name": "confetti",
+      "unicode": "🎊",
+      "codepoint": "1f38a",
+      "keywords": [
+        "giveaway",
+        "confetti",
+        "celebrate"
+      ],
+      "source": "twemoji",
+      "shape": "burst"
+    },
+    {
+      "name": "party_face",
+      "unicode": "🥳",
+      "codepoint": "1f973",
+      "keywords": [
+        "giveaway",
+        "party",
+        "winner"
+      ],
+      "source": "twemoji",
+      "shape": "face"
+    },
+    {
+      "name": "clover",
+      "unicode": "🍀",
+      "codepoint": "1f340",
+      "keywords": [
+        "giveaway",
+        "luck",
+        "lucky"
+      ],
+      "source": "twemoji",
+      "shape": "clover"
+    },
+    {
+      "name": "balloon",
+      "unicode": "🎈",
+      "codepoint": "1f388",
+      "keywords": [
+        "giveaway",
+        "party",
+        "celebrate"
+      ],
+      "source": "twemoji",
+      "shape": "balloon"
+    },
+    {
+      "name": "ticket",
+      "unicode": "🎟️",
+      "codepoint": "1f39f",
+      "keywords": [
+        "giveaway",
+        "entry",
+        "raffle"
+      ],
+      "source": "twemoji",
+      "shape": "ticket"
+    },
+    {
+      "name": "fingers_crossed",
+      "unicode": "🤞",
+      "codepoint": "1f91e",
+      "keywords": [
+        "giveaway",
+        "luck",
+        "draw"
+      ],
+      "source": "twemoji",
+      "shape": "hands"
+    },
+    {
+      "name": "sparkles",
+      "unicode": "✨",
+      "codepoint": "2728",
+      "keywords": [
+        "giveaway",
+        "shine",
+        "rare"
+      ],
+      "source": "twemoji",
+      "shape": "sparkles"
+    },
+    {
+      "name": "crown",
+      "unicode": "👑",
+      "codepoint": "1f451",
+      "keywords": [
+        "giveaway",
+        "winner",
+        "king"
+      ],
+      "source": "twemoji",
+      "shape": "crown"
     },
     {
       "name": "warning",

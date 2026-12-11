@@ -73,7 +73,7 @@ async function main(): Promise<void> {
     `${JSON.stringify(
       {
         generatedAt: new Date().toISOString(),
-        note: 'Slot symbols use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); coin faces are built from assets/coin/avatar.png; all other artwork is generated procedurally by scripts/emoji/render.ts.',
+        note: 'Slot symbols and giveaway icons use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); coin faces are built from assets/coin/avatar.png; all other artwork is generated procedurally by scripts/emoji/render.ts.',
         emojis: EMOJI_ASSETS.map((spec) => ({
           name: spec.name,
           unicode: spec.unicode,

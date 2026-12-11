@@ -25,7 +25,7 @@ Every response is a **Components V2** card. There is **no web dashboard** and **
 | Config | `/config view`, `/config locale`, `/config ai …`, `/config leveling …`, `/config economy …`, `/config logs modlog`, `/setup` |
 | Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
 | i18n | Vietnamese + English, per-guild locale, all copy in `locales/*.json` |
-| Emoji | 90 application emojis (52-card deck + UI icons, Twemoji slot symbols, avatar-engraved coin face), unicode fallback |
+| Emoji | 99 application emojis (52-card deck + UI icons, Twemoji slot symbols and giveaway icons, avatar-engraved coin face), unicode fallback |
 
 ---
 
@@ -141,8 +141,10 @@ npm run coin:assets                # rebuild coin faces + toss.gif from assets/c
 ```
 
 Artwork is generated procedurally (`scripts/emoji/render.ts`) as 128×128 PNGs, except the eight slot
-symbols (vendored Twemoji, CC-BY 4.0, `assets/emojis/vendor/twemoji/CREDIT.md`) and the two coin faces
-(`assets/coin/heads.png` engraved from `assets/coin/avatar.png`, `tails.png` blank).
+symbols and nine giveaway icons (`gift`, `confetti`, `party_face`, `clover`, `balloon`, `ticket`,
+`fingers_crossed`, `sparkles`, `crown` — vendored Twemoji, CC-BY 4.0,
+`assets/emojis/vendor/twemoji/CREDIT.md`) and the two coin faces (`assets/coin/heads.png` engraved from
+`assets/coin/avatar.png`, `tails.png` blank).
 No network fetch is required at build or boot time. The script uploads them as **application emojis**, so the bot needs
 zero server emoji slots. If an emoji is missing or deleted, `emo()` degrades to its unicode fallback
 without throwing. `assets/emojis/generated.json` is read at boot; `assets/emojis/manifest.json` is the

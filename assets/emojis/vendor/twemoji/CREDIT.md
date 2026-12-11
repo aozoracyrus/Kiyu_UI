@@ -1,6 +1,6 @@
-# Twemoji slot artwork
+# Twemoji artwork
 
-The eight slot symbols in this folder are Twemoji graphics, used under the
+The slot symbols and giveaway icons in this folder are Twemoji graphics, used under the
 Creative Commons Attribution 4.0 International (CC-BY 4.0) license.
 
 - Source: https://github.com/jdecked/twemoji (maintained fork of twitter/twemoji)
@@ -19,6 +19,15 @@ Files map to application emojis:
 | `2b50.png` | star |
 | `1f48e.png` | gem |
 | `37-20e3.png` | seven |
+| `1f381.png` | gift |
+| `1f38a.png` | confetti |
+| `1f973.png` | party_face |
+| `1f340.png` | clover |
+| `1f388.png` | balloon |
+| `1f39f.png` | ticket |
+| `1f91e.png` | fingers_crossed |
+| `2728.png` | sparkles |
+| `1f451.png` | crown |
 
 All other emoji artwork in this repository is generated procedurally by
 `scripts/emoji/render.ts` and is original to this project.

@@ -406,6 +406,49 @@ export function shapeArt(shape: string): ShapeArt {
       }
       return { fg: roundedBox(0.36, 0.5, 0.1), accent: union(...dots) };
     }
+    case 'gift':
+      return {
+        fg: roundedBox(0.44, 0.4, 0.06),
+        accent: union(box(0, 0, 0.09, 0.4), box(0, -0.05, 0.44, 0.07), ring(-0.16, -0.48, 0.14, 0.07), ring(0.16, -0.48, 0.14, 0.07)),
+      };
+    case 'face':
+      return {
+        fg: disc(0, 0.08, 0.44),
+        accent: union(disc(-0.15, 0, 0.05), disc(0.15, 0, 0.05), triangle([-0.42, -0.24], [0.42, -0.24], [0, -0.62])),
+      };
+    case 'clover':
+      return {
+        fg: union(disc(-0.2, -0.2, 0.22), disc(0.2, -0.2, 0.22), disc(0, 0.2, 0.22), segment(0.1, 0.28, 0.34, 0.66, 0.09)),
+      };
+    case 'balloon':
+      return {
+        fg: union(((x, y) => ((x / 0.4) ** 2 + ((y + 0.16) / 0.5) ** 2 <= 1) && y < 0.36), triangle([-0.1, 0.36], [0.1, 0.36], [0, 0.5])),
+        accent: segment(0, 0.5, 0.08, 0.86, 0.04),
+      };
+    case 'ticket':
+      return {
+        fg: roundedBox(0.52, 0.32, 0.08),
+        accent: union(disc(-0.52, 0, 0.1), disc(0.52, 0, 0.1), segment(-0.12, -0.3, -0.12, 0.3, 0.05)),
+      };
+    case 'hands':
+      return {
+        fg: union(roundedBox(0.34, 0.26, 0.1), segment(-0.1, -0.1, -0.34, -0.42, 0.12), segment(0.1, -0.1, 0.34, -0.42, 0.12)),
+      };
+    case 'sparkles':
+      return {
+        fg: star(4, 0.46, 0.14),
+        accent: star(4, 0.18, 0.06),
+      };
+    case 'crown':
+      return {
+        fg: union(
+          box(0, 0.3, 0.46, 0.14, 0.04),
+          triangle([-0.46, 0.2], [-0.1, 0.2], [-0.28, -0.48]),
+          triangle([-0.14, 0.2], [0.14, 0.2], [0, -0.2]),
+          triangle([0.1, 0.2], [0.46, 0.2], [0.28, -0.48]),
+        ),
+        accent: union(disc(-0.28, -0.5, 0.05), disc(0, -0.24, 0.05), disc(0.28, -0.5, 0.05)),
+      };
     default: {
       if (shape.startsWith('card:')) {
         const [, suit = 'spade', rank = 'A'] = shape.split(':');

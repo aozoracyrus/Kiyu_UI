@@ -36,7 +36,8 @@ Runtime needs `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `MONGODB_URI`; AI also needs
   `leveling.cooldownSeconds`, `leveling.minMessageChars`, `leveling.roleMultipliers`,
   `leveling.ignoredChannelIds`, `leveling.ignoredRoleIds`.
 - Emoji pipeline: artwork is generated procedurally (`scripts/emoji/render.ts`) except the eight slot
-  symbols, which are vendored Twemoji PNGs (CC-BY 4.0, `assets/emojis/vendor/twemoji/`) referenced by
+  symbols and the nine giveaway icons, which are vendored Twemoji PNGs (CC-BY 4.0,
+  `assets/emojis/vendor/twemoji/`) referenced by
   `EmojiAssetSpec.file`; the sync script copies those bytes instead of rendering. Artwork is written to
   `assets/emojis/generated/*.png`, catalogued in `assets/emojis/manifest.json`, uploaded as
   application emojis, and persisted to Mongo + `assets/emojis/generated.json` (read at boot by
