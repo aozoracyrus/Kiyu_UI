@@ -10,10 +10,11 @@ npm install
 npx tsc --noEmit                 # typecheck (must stay at 0 errors)
 npx eslint .                     # lint (must stay at 0 problems)
 npx vitest run                   # 83 tests
-npx tsc -p tsconfig.json         # build → dist/src/index.js (rootDir is ".")
-npx tsx scripts/sync-emojis.ts --dry-run
-npx tsx scripts/sync-emojis.ts --force   # uploads app emojis, needs token + Mongo
-npx tsx scripts/deploy-commands.ts
+npm run build                    # swc transpile → dist/index.js (no type check)
+npx tsc --noEmit                 # type check (memory hungry; CI/local only)
+node dist/sync-emojis.js --dry-run
+node dist/sync-emojis.js --force   # uploads app emojis, needs token + Mongo
+node dist/deploy-commands.js
 ```
 
 Runtime needs `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `MONGODB_URI`; AI also needs `GEMINI_API_KEY`.
@@ -33,7 +34,7 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
 
 - `src/index.ts` → env guard → Mongo → load commands/events → login. Command/event modules are loaded
   by path from `dirname(import.meta.url)`, so compiled output must keep the same relative layout
-  (`dist/src/commands`, `dist/src/events`).
+  (`dist/commands`, `dist/events`).
 - `src/client.ts` (`KiyuClient`) carries `commands`, `cooldowns`, `dedupe`.
 - Every command module default-exports `{ data: SlashCommandBuilder, cooldownSeconds?, execute }` and
   ends with `satisfies Command`. The scope test parses `new SlashCommandBuilder().setName('…')`.
@@ -89,4 +90,6 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
   a balance outside a transaction/repository helper.
 - Scope gate: no `EmbedBuilder`, no HTTP server/dashboard, no prefix parsing, no forbidden gameplay
   commands. Tests enforce this.
-- Build emits `dist/src/...` because `rootDir` is `.`; `npm start` points at `dist/src/index.js`.
+- Build uses **swc** (`swc src scripts -d dist --strip-leading-paths`, config in `.swcrc`) so it stays
+  under ~150 MB RSS — `tsc` needs ~600 MB and OOMs on 512 MB hosting panels. `npm run typecheck` still runs
+  `tsc --noEmit`; run it before committing. Emit is flat: `dist/index.js`, `dist/commands/...`.

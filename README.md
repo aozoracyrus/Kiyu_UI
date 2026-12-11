@@ -163,8 +163,8 @@ Commit the generated PNGs and manifests so deployments are reproducible.
 
 ```bash
 npm run dev      # tsx watch
-npm run build    # tsc → dist/
-npm start        # node dist/src/index.js
+npm run build    # swc → dist/ (fast, ~150 MB RAM — safe on 512 MB panels)
+npm start        # node dist/index.js
 ```
 
 ---
