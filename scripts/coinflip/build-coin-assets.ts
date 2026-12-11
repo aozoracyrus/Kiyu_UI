@@ -41,8 +41,8 @@ const GOLD_MID: RGB = [240, 190, 80];
 const GOLD_DARK: RGB = [176, 116, 24];
 const RIM_LIGHT: RGB = [255, 214, 120];
 const RIM_DARK: RGB = [150, 94, 18];
-const CRACK_DARK: RGB = [74, 44, 8];
-const CRACK_LIGHT: RGB = [255, 243, 205];
+const ENGRAVE: RGB = [196, 146, 52];
+const ENGRAVE_LIGHT: RGB = [255, 246, 206];
 
 const TOSS_WIDTH = 168;
 const TOSS_HEIGHT = 200;
@@ -52,30 +52,6 @@ const TOSS_COIN_RADIUS = 44;
 const TOSS_BASE_Y = 148;
 const TOSS_HEIGHT_PX = 104;
 const SUPERSAMPLE = 2;
-
-const CRACK: [number, number][] = [
-  [-0.02, -1.1],
-  [0.18, -0.66],
-  [-0.08, -0.34],
-  [0.15, 0.02],
-  [-0.06, 0.36],
-  [0.13, 0.74],
-  [-0.02, 1.1],
-];
-const CRACK_BRANCHES: [number, number][][] = [
-  [
-    [0.18, -0.66],
-    [0.56, -0.52],
-  ],
-  [
-    [0.15, 0.02],
-    [0.58, 0.16],
-  ],
-  [
-    [-0.06, 0.36],
-    [-0.44, 0.52],
-  ],
-];
 
 const ASSETS = join(process.cwd(), 'assets', 'coin');
 
@@ -98,18 +74,39 @@ function segmentDistance(px: number, py: number, ax: number, ay: number, bx: num
   return Math.hypot(px - cx, py - cy);
 }
 
-function crackDistance(u: number, v: number): number {
+function ringDistance(u: number, v: number, cx: number, cy: number, radius: number): number {
+  return Math.abs(Math.hypot(u - cx, v - cy) - radius);
+}
+
+const HAIR_STRANDS: [number, number, number, number][] = [
+  [-0.74, -0.6, -0.34, -0.28],
+  [-0.56, -0.78, -0.18, -0.42],
+  [-0.14, -0.86, 0.04, -0.46],
+  [0.22, -0.82, 0.36, -0.34],
+  [0.56, -0.7, 0.44, -0.28],
+];
+
+/** Distance to the engraved chibi face strokes, in coin units. */
+function faceDistance(u: number, v: number): number {
   let best = Infinity;
-  for (let i = 1; i < CRACK.length; i++) {
-    const [ax, ay] = CRACK[i - 1]!;
-    const [bx, by] = CRACK[i]!;
-    best = Math.min(best, segmentDistance(u, v, ax, ay, bx, by));
+  const add = (distance: number): void => {
+    best = Math.min(best, distance);
+  };
+
+  add(ringDistance(u, v, 0, 0, 0.84));
+  add(ringDistance(u, v, -0.31, -0.02, 0.16));
+  add(ringDistance(u, v, 0.31, -0.02, 0.16));
+  if (v > 0.3) {
+    add(ringDistance(u, v, -0.06, 0.3, 0.065));
+    add(ringDistance(u, v, 0.06, 0.3, 0.065));
   }
-  for (const branch of CRACK_BRANCHES) {
-    const [ax, ay] = branch[0]!;
-    const [bx, by] = branch[1]!;
-    best = Math.min(best, segmentDistance(u, v, ax, ay, bx, by));
-  }
+  if (v > 0.42) add(ringDistance(u, v, 0, 0.42, 0.24));
+  add(segmentDistance(u, v, 0, 0.42, 0, 0.66));
+  if (v < -0.3) add(ringDistance(u, v, 0, -0.05, 0.8));
+  if (v > -0.36) add(ringDistance(u, v, 0, 0.02, 0.63));
+  add(segmentDistance(u, v, 0.04, -0.9, 0.02, -0.36));
+  for (const [ax, ay, bx, by] of HAIR_STRANDS) add(segmentDistance(u, v, ax, ay, bx, by));
+
   return best;
 }
 
@@ -125,13 +122,12 @@ function coinPixel(u: number, v: number, heads: boolean): { color: RGB; alpha: n
     color = mix(RIM_LIGHT, RIM_DARK, shade);
     if (d2 > 0.95) color = mix(color, [90, 56, 10], 0.5);
   } else if (heads) {
-    color = mix(GOLD_MID, GOLD_DARK, 0.25 + shade * 0.25);
-    const distance = crackDistance(u, v);
-    if (distance < 0.028) {
-      color = mix(CRACK_DARK, [46, 26, 4], shade * 0.6);
-    } else if (distance < 0.055) {
-      color = mix(color, CRACK_LIGHT, 0.35 * (1 - (distance - 0.028) / 0.027));
-    }
+    color = mix(GOLD_LIGHT, GOLD_MID, 0.18 + shade * 0.42);
+    const distance = faceDistance(u, v);
+    if (distance < 0.05) color = mix(color, ENGRAVE_LIGHT, 0.28 * (1 - distance / 0.05));
+    if (distance < 0.019) color = mix(color, ENGRAVE, 0.9);
+    if (Math.hypot(u + 0.25, v + 0.09) < 0.032) color = mix(color, ENGRAVE_LIGHT, 0.85);
+    if (Math.hypot(u - 0.25, v + 0.09) < 0.032) color = mix(color, ENGRAVE_LIGHT, 0.85);
   } else if (d2 > 0.52 && d2 < 0.6) {
     color = mix(color, GOLD_DARK, 0.35);
   }

@@ -46,7 +46,7 @@ Runtime needs `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `MONGODB_URI`; AI also needs
   animation never affects RNG. If the GIF is missing it falls back to three cosmetic frame edits
   (`spinFrames`/`symbolWindow`).
 - Coinflip suspense: `/coinflip` shows the transparent `assets/coin/toss.gif` (built by
-  `npm run coin:assets`) then edits in the result; the faces `coin_heads` (cracked) and `coin_tails`
+  `npm run coin:assets`) then edits in the result; the faces `coin_heads` (engraved face) and `coin_tails`
   (blank) are vendored PNGs under `assets/coin/`, so re-upload them with
   `npm run emojis:sync -- --force` after a rebuild.
 - Metrics: `src/core/metrics.ts` counts commands/AI replies per UTC day for `/stats`.
