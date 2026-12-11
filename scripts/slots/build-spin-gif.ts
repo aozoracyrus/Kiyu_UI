@@ -23,16 +23,15 @@ const gifenc = require('gifenc') as {
   applyPalette: (rgba: Uint8Array, palette: number[][], format: string) => Uint8Array;
 };
 
-const CELL = 96;
+const CELL = 128;
 const PAD = 4;
 const WIDTH = CELL + PAD * 2;
-const HEIGHT = CELL * 3 + PAD * 2;
+const HEIGHT = CELL + PAD * 2;
 const STEP = CELL / 2;
 const FRAMES = (CELL * SLOT_SYMBOLS.length) / STEP;
 const DELAY_MS = 50;
 const BLUR_TAPS = [-6, -2, 2, 6];
 const BG = [30, 31, 34] as const;
-const LINE = [241, 196, 15] as const;
 const BORDER = [58, 61, 67] as const;
 
 const SRC_DIR = join(process.cwd(), 'assets', 'emojis', 'generated');
@@ -78,7 +77,7 @@ function compose(symbols: Uint8ClampedArray[], offset: number): Uint8Array {
   const rgba = new Uint8Array(WIDTH * HEIGHT * 4);
   fill(rgba, BG);
 
-  for (let y = PAD; y < PAD + CELL * 3; y++) {
+  for (let y = PAD; y < PAD + CELL; y++) {
     for (let x = 0; x < CELL; x++) {
       let r = 0;
       let g = 0;
@@ -102,11 +101,6 @@ function compose(symbols: Uint8ClampedArray[], offset: number): Uint8Array {
     }
   }
 
-  for (let x = 0; x < WIDTH; x++) {
-    for (const y of [PAD + CELL - 1, PAD + CELL, PAD + CELL * 2 - 1, PAD + CELL * 2]) {
-      put(rgba, x, y, LINE);
-    }
-  }
   for (let x = 0; x < WIDTH; x++) {
     put(rgba, x, 0, BORDER);
     put(rgba, x, HEIGHT - 1, BORDER);
