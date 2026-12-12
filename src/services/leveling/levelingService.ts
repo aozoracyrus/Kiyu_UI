@@ -1,3 +1,4 @@
+import { isDuplicateKey } from '../../db/errors.js';
 import { MemberModel, type MemberShape } from '../../db/models/index.js';
 import type { GuildConfigShape } from '../../config/defaults.js';
 import { levelFromXp, multiplierFor } from './xp.js';
@@ -41,21 +42,26 @@ export async function grantXp(
   const multiplier = multiplierFor(input.roleIds, cfg.roleMultipliers);
   const gained = Math.floor(rng.int(cfg.xpMin, cfg.xpMax) * multiplier);
 
-  const doc = await MemberModel.findOneAndUpdate(
-    {
-      guildId: input.guildId,
-      userId: input.userId,
-      $or: [{ 'leveling.lastXpAt': null }, { 'leveling.lastXpAt': { $lte: cutoff } }],
-    },
-    {
-      $inc: { 'leveling.xp': gained, 'leveling.messages': 1 },
-      $set: { 'leveling.lastXpAt': new Date(now) },
-      $setOnInsert: { guildId: input.guildId, userId: input.userId },
-    },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
-  )
-    .lean<MemberShape>()
-    .exec();
+  const filter = {
+    guildId: input.guildId,
+    userId: input.userId,
+    $or: [{ 'leveling.lastXpAt': null }, { 'leveling.lastXpAt': { $lte: cutoff } }],
+  };
+  const update = {
+    $inc: { 'leveling.xp': gained, 'leveling.messages': 1 },
+    $set: { 'leveling.lastXpAt': new Date(now) },
+    $setOnInsert: { guildId: input.guildId, userId: input.userId },
+  };
+  const run = (upsert: boolean): Promise<MemberShape | null> =>
+    MemberModel.findOneAndUpdate(filter, update, { upsert, new: true, setDefaultsOnInsert: upsert })
+      .lean<MemberShape>()
+      .exec();
+
+  // Two messages from the same member can race the first insert; the loser must not insert.
+  const doc = await run(true).catch(async (err: unknown) => {
+    if (!isDuplicateKey(err)) throw err;
+    return run(false);
+  });
 
   if (!doc) return null;
 

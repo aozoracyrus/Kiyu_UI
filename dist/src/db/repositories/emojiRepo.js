@@ -8,6 +8,11 @@ export async function upsertEmoji(asset) {
         upsert: true
     }).exec();
 }
+export async function removeEmoji(name) {
+    await EmojiAssetModel.deleteOne({
+        name
+    }).exec();
+}
 export async function allEmojis() {
     return EmojiAssetModel.find({}).lean().exec();
 }

@@ -9,6 +9,10 @@ export async function upsertEmoji(asset: EmojiAssetShape): Promise<void> {
   ).exec();
 }
 
+export async function removeEmoji(name: string): Promise<void> {
+  await EmojiAssetModel.deleteOne({ name }).exec();
+}
+
 export async function allEmojis(): Promise<EmojiAssetShape[]> {
   return EmojiAssetModel.find({}).lean<EmojiAssetShape[]>().exec();
 }

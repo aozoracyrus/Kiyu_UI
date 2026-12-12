@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { assertRuntimeEnv, env } from '../src/config/env.js';
 import { connectDb, disconnectDb } from '../src/db/connection.js';
-import { allEmojis, upsertEmoji } from '../src/db/repositories/emojiRepo.js';
+import { allEmojis, removeEmoji, upsertEmoji } from '../src/db/repositories/emojiRepo.js';
 import { logger } from '../src/core/logger.js';
 import { EMOJI_ASSETS } from './emoji/assets.js';
 import { emojiUploadPayload } from './emoji/payload.js';
@@ -40,7 +40,9 @@ async function discord(path, init = {}) {
         if (!response.ok) {
             throw new Error(`${init.method ?? 'GET'} ${path} -> ${response.status} ${await response.text()}`);
         }
-        return await response.json();
+        // DELETE returns 204 with no body; parsing that as JSON throws.
+        const text = await response.text();
+        return text ? JSON.parse(text) : undefined;
     }
     throw new Error(`rate limited too many times: ${path}`);
 }
@@ -160,6 +162,8 @@ async function main() {
                 }
             ]));
         const emojis = {};
+        const failures = [];
+        let uploaded = 0;
         for (const asset of rendered){
             let id = byName.get(asset.name)?.id;
             const reason = reuploadReason(stored.get(asset.name), asset, shouldForce(asset.name));
@@ -170,19 +174,36 @@ async function main() {
                 }, 're-uploading application emoji');
                 await discord(`/applications/${env.DISCORD_CLIENT_ID}/emojis/${id}`, {
                     method: 'DELETE'
+                }).catch((err)=>{
+                    logger.warn({
+                        err,
+                        name: asset.name
+                    }, 'emoji delete failed, uploading anyway');
                 });
                 id = undefined;
             }
             if (!id) {
-                const created = await discord(`/applications/${env.DISCORD_CLIENT_ID}/emojis`, {
-                    method: 'POST',
-                    ...emojiUploadPayload(asset.name, asset.image, asset.mime)
-                });
-                id = created.id;
-                logger.info({
-                    name: asset.name,
-                    id
-                }, 'emoji uploaded');
+                try {
+                    const created = await discord(`/applications/${env.DISCORD_CLIENT_ID}/emojis`, {
+                        method: 'POST',
+                        ...emojiUploadPayload(asset.name, asset.image, asset.mime)
+                    });
+                    id = created.id;
+                    uploaded += 1;
+                    logger.info({
+                        name: asset.name,
+                        id
+                    }, 'emoji uploaded');
+                } catch (err) {
+                    // Keep the bot bootable: drop the row so the emoji falls back to its unicode glyph.
+                    failures.push(asset.name);
+                    logger.error({
+                        err,
+                        name: asset.name
+                    }, 'emoji upload failed');
+                    await removeEmoji(asset.name);
+                    continue;
+                }
             }
             emojis[asset.name] = {
                 id,
@@ -207,6 +228,11 @@ async function main() {
             count: Object.keys(emojis).length,
             manifest: GENERATED
         }, 'emoji manifest written');
+        console.log(`sync: ${uploaded} uploaded, ${Object.keys(emojis).length} in sync`);
+        if (failures.length > 0) {
+            console.error(`sync: failed to upload ${failures.length}: ${failures.join(', ')}`);
+            if (args.has('--strict')) process.exitCode = 1;
+        }
     } finally{
         await disconnectDb();
     }

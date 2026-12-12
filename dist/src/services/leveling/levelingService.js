@@ -1,3 +1,4 @@
+import { isDuplicateKey } from '../../db/errors.js';
 import { MemberModel } from '../../db/models/index.js';
 import { levelFromXp, multiplierFor } from './xp.js';
 import { cryptoRng } from '../gambling/rng.js';
@@ -14,7 +15,7 @@ import { setXpAdjustCase } from '../../db/repositories/modCaseRepo.js';
     const cutoff = new Date(now - cfg.cooldownSeconds * 1000);
     const multiplier = multiplierFor(input.roleIds, cfg.roleMultipliers);
     const gained = Math.floor(rng.int(cfg.xpMin, cfg.xpMax) * multiplier);
-    const doc = await MemberModel.findOneAndUpdate({
+    const filter = {
         guildId: input.guildId,
         userId: input.userId,
         $or: [
@@ -27,7 +28,8 @@ import { setXpAdjustCase } from '../../db/repositories/modCaseRepo.js';
                 }
             }
         ]
-    }, {
+    };
+    const update = {
         $inc: {
             'leveling.xp': gained,
             'leveling.messages': 1
@@ -39,11 +41,17 @@ import { setXpAdjustCase } from '../../db/repositories/modCaseRepo.js';
             guildId: input.guildId,
             userId: input.userId
         }
-    }, {
-        upsert: true,
-        new: true,
-        setDefaultsOnInsert: true
-    }).lean().exec();
+    };
+    const run = (upsert)=>MemberModel.findOneAndUpdate(filter, update, {
+            upsert,
+            new: true,
+            setDefaultsOnInsert: upsert
+        }).lean().exec();
+    // Two messages from the same member can race the first insert; the loser must not insert.
+    const doc = await run(true).catch(async (err)=>{
+        if (!isDuplicateKey(err)) throw err;
+        return run(false);
+    });
     if (!doc) return null;
     const info = levelFromXp(doc.leveling.xp);
     if (info.level > doc.leveling.level) {
