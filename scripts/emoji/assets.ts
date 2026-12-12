@@ -43,7 +43,14 @@ interface Entry {
 }
 
 const ENTRIES: Entry[] = [
-  { name: 'kcoin', shape: 'coin', palette: 'gold', unicode: '🪙', keywords: ['coin', 'currency', 'money'] },
+  {
+    name: 'kcoin',
+    shape: 'coin_face',
+    palette: 'gold',
+    unicode: '🪙',
+    keywords: ['coin', 'currency', 'money'],
+    file: 'coin/heads.png',
+  },
   { name: 'money_bag', shape: 'bag', palette: 'gold', unicode: '💰', keywords: ['bag', 'money', 'rich'] },
   { name: 'money_wings', shape: 'bag', palette: 'green', unicode: '💸', keywords: ['transfer', 'pay', 'fly'] },
   { name: 'slot_machine', shape: 'slot', palette: 'violet', unicode: '🎰', keywords: ['slot', 'gamble', 'spin'] },

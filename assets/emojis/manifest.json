@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T15:51:06.550Z",
+  "generatedAt": "2026-12-12T01:35:42.271Z",
   "note": "Slot symbols and giveaway icons use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); coin faces are built from assets/coin/avatar.png; all other artwork is generated procedurally by scripts/emoji/render.ts.",
   "emojis": [
     {
@@ -11,8 +11,8 @@
         "currency",
         "money"
       ],
-      "source": "procedural",
-      "shape": "coin"
+      "source": "coin",
+      "shape": "coin_face"
     },
     {
       "name": "money_bag",

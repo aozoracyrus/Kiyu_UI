@@ -47,7 +47,11 @@ async function main() {
     const args = new Set(process.argv.slice(2));
     const listOnly = args.has('--list');
     const dryRun = args.has('--dry-run') || args.has('--generate-only');
-    const force = args.has('--force');
+    const argv = process.argv.slice(2);
+    const forceIndex = argv.indexOf('--force');
+    const force = forceIndex >= 0;
+    const forceNames = force ? argv.slice(forceIndex + 1).filter((arg)=>!arg.startsWith('--')) : [];
+    const shouldForce = (name)=>force && (forceNames.length === 0 || forceNames.includes(name));
     await mkdir(OUT_DIR, {
         recursive: true
     });
@@ -99,7 +103,7 @@ async function main() {
         const emojis = {};
         for (const asset of rendered){
             let id = byName.get(asset.name)?.id;
-            if (id && force) {
+            if (id && shouldForce(asset.name)) {
                 await discord(`/applications/${env.DISCORD_CLIENT_ID}/emojis/${id}`, {
                     method: 'DELETE'
                 });

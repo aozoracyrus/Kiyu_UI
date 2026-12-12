@@ -1,3 +1,4 @@
+import { rm } from 'node:fs/promises';
 import { build } from 'esbuild';
 // Optional native/telemetry modules: never present on a panel, always guarded by the caller.
 const external = [
@@ -23,6 +24,10 @@ const requireShim = [
     "import { createRequire as __createRequire } from 'node:module';",
     'const require = __createRequire(import.meta.url);'
 ].join('\n');
+await rm('dist/bundle', {
+    recursive: true,
+    force: true
+});
 await build({
     entryPoints: {
         index: 'src/index.ts',

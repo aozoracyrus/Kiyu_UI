@@ -50,14 +50,14 @@ export function card(o: CardOptions): CardPayload {
   const footerText = `-# ${o.footer ?? BRAND}`;
   const container = new ContainerBuilder().setAccentColor(o.color ?? Colors.neutral);
 
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${o.title}`));
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`# ${o.title}`));
 
   if (o.lines?.length) {
     container.addSeparatorComponents(
       new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small),
     );
     container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(fitBody(`## ${o.title}`, o.lines, footerText)),
+      new TextDisplayBuilder().setContent(fitBody(`# ${o.title}`, o.lines, footerText)),
     );
   }
 
@@ -93,8 +93,12 @@ export function progressBar(current: number, max: number, size = 12): string {
   return '▰'.repeat(filled) + '▱'.repeat(size - filled);
 }
 
-/** Bold label/value line. */
+/**
+ * Label/value pair. Short values go on their own `###` heading so the emoji inside them
+ * renders noticeably larger; long or multi-line values stay inline.
+ */
 export function kv(label: string, value: string): string {
+  if (!value.includes('\n') && value.length <= 48) return `**${label}**\n### ${value}`;
   return `**${label}:** ${value}`;
 }
 

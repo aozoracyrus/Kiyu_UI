@@ -95,7 +95,21 @@ describe('emoji fallbacks', () => {
 });
 
 describe('kv helper', () => {
-  it('formats bold labels', () => {
-    expect(kv('Label', 'Value')).toBe('**Label:** Value');
+  it('puts short values on their own heading so emoji render larger', () => {
+    expect(kv('Label', 'Value')).toBe('**Label**\n### Value');
+  });
+
+  it('keeps long or multi-line values inline', () => {
+    const long = 'x'.repeat(60);
+    expect(kv('Label', long)).toBe(`**Label:** ${long}`);
+    expect(kv('Label', 'a\nb')).toBe('**Label:** a\nb');
+  });
+});
+
+describe('card title', () => {
+  it('uses the largest heading', () => {
+    const payload = card({ title: 'Cộng kcoin', lines: ['x'] });
+    const json = JSON.stringify(payload.components.map((c) => c.toJSON()));
+    expect(json).toContain('# Cộng kcoin');
   });
 });

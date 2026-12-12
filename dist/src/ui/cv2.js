@@ -12,10 +12,10 @@ function fitBody(title, lines, footer) {
 /** Build the standard Components V2 card used across the whole bot. */ export function card(o) {
     const footerText = `-# ${o.footer ?? BRAND}`;
     const container = new ContainerBuilder().setAccentColor(o.color ?? Colors.neutral);
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${o.title}`));
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`# ${o.title}`));
     if (o.lines?.length) {
         container.addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small));
-        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(fitBody(`## ${o.title}`, o.lines, footerText)));
+        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(fitBody(`# ${o.title}`, o.lines, footerText)));
     }
     for (const extra of o.extra ?? []){
         if (extra instanceof SeparatorBuilder) container.addSeparatorComponents(extra);
@@ -55,7 +55,11 @@ export function ephemeralCard(o) {
     const filled = Math.round(ratio * size);
     return '▰'.repeat(filled) + '▱'.repeat(size - filled);
 }
-/** Bold label/value line. */ export function kv(label, value) {
+/**
+ * Label/value pair. Short values go on their own `###` heading so the emoji inside them
+ * renders noticeably larger; long or multi-line values stay inline.
+ */ export function kv(label, value) {
+    if (!value.includes('\n') && value.length <= 48) return `**${label}**\n### ${value}`;
     return `**${label}:** ${value}`;
 }
 export function separator() {

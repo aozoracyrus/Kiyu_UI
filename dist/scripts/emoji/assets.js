@@ -100,14 +100,15 @@ const PALETTES = {
 const ENTRIES = [
     {
         name: 'kcoin',
-        shape: 'coin',
+        shape: 'coin_face',
         palette: 'gold',
         unicode: '🪙',
         keywords: [
             'coin',
             'currency',
             'money'
-        ]
+        ],
+        file: 'coin/heads.png'
     },
     {
         name: 'money_bag',
