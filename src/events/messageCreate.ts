@@ -136,7 +136,12 @@ export default {
       if (parsed) {
         const command = client.commands.get(parsed.name);
         if (command) {
-          await runPrefixCommand(message, { command, args: parsed.args, prefix: config.prefix });
+          await runPrefixCommand(message, {
+            command,
+            args: parsed.args,
+            prefix: config.prefix,
+            locale: config.locale,
+          });
           return;
         }
       } else {

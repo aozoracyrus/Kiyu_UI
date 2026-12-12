@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   parsePrefix,
   PrefixOptions,
@@ -104,5 +104,33 @@ describe('wrongPrefixCommand', () => {
     expect(wrongPrefixCommand('k balance', 'k')).toBeNull();
     expect(wrongPrefixCommand('hello there', 'k')).toBeNull();
     expect(wrongPrefixCommand('I like ! cake', 'k')).toBeNull();
+  });
+});
+
+describe('PrefixInteraction delivery', () => {
+  it('sends once and edits that message on later payloads', async () => {
+    const { PrefixInteraction } = await import('../../src/core/prefix.js');
+    const edit = vi.fn(async (): Promise<void> => undefined);
+    const sent = { edit };
+    const send = vi.fn(async (): Promise<typeof sent> => sent);
+    const sendTyping = vi.fn(async (): Promise<void> => undefined);
+    const message = {
+      author: { id: 'u1' },
+      member: null,
+      guild: null,
+      guildId: 'g1',
+      channel: { isSendable: () => true, send, sendTyping },
+      channelId: 'c1',
+      client: {},
+      createdTimestamp: Date.now(),
+    } as never;
+
+    const interaction = new PrefixInteraction(message as never, 'ping', new PrefixOptions());
+    await interaction.deferReply();
+    await interaction.editReply({ content: 'first' });
+    await interaction.editReply({ content: 'second' });
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(edit).toHaveBeenCalledTimes(1);
   });
 });

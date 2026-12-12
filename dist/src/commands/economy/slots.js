@@ -8,8 +8,8 @@ import { slotFrame, slotsCard } from '../../ui/cards.js';
 import { displayNameOf, gid, localeOf } from '../../core/cmdHelpers.js';
 import { t } from '../../core/i18n.js';
 /** Reel 1 lands first, then reel 3, then the middle reel — OwO's stop order. */ const REEL_DELAYS_MS = [
-    900,
-    700
+    650,
+    500
 ];
 const sleep = (ms)=>new Promise((resolve)=>setTimeout(resolve, ms));
 export default {
@@ -30,12 +30,12 @@ export default {
             content: slotFrame(frames[0], spinning)
         });
         for(let i = 1; i < frames.length; i++){
-            await sleep(REEL_DELAYS_MS[i - 1] ?? 700);
+            await sleep(REEL_DELAYS_MS[i - 1] ?? 500);
             await interaction.editReply({
                 content: slotFrame(frames[i], spinning)
             });
         }
-        await sleep(REEL_DELAYS_MS[frames.length - 1] ?? 700);
+        await sleep(REEL_DELAYS_MS[frames.length - 1] ?? 500);
         await interaction.editReply(slotsCard({
             locale,
             result,

@@ -119,7 +119,8 @@ export default {
                     await runPrefixCommand(message, {
                         command,
                         args: parsed.args,
-                        prefix: config.prefix
+                        prefix: config.prefix,
+                        locale: config.locale
                     });
                     return;
                 }

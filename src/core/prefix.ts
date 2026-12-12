@@ -193,19 +193,31 @@ async function resolveOne(
     }
     case OPTION.USER: {
       const id = snowflake(raw, /^<@!?(\d+)>$/);
-      const member = id ? await message.guild.members.fetch(id).catch(() => null) : null;
+      const guild = message.guild as unknown as {
+        members: { cache: { get(key: string): unknown }; fetch(key: string): Promise<unknown> };
+      };
+      const cached = id ? (guild.members.cache.get(id) as never) : null;
+      const member = cached ?? (id ? await guild.members.fetch(id).catch(() => null) : null);
       if (!member) throw new UserError('prefix.error.notUser', { option: option.name });
       return member;
     }
     case OPTION.CHANNEL: {
       const id = snowflake(raw, /^<#(\d+)>$/);
-      const channel = id ? await message.guild.channels.fetch(id).catch(() => null) : null;
+      const guild = message.guild as unknown as {
+        channels: { cache: { get(key: string): unknown }; fetch(key: string): Promise<unknown> };
+      };
+      const cached = id ? (guild.channels.cache.get(id) as never) : null;
+      const channel = cached ?? (id ? await guild.channels.fetch(id).catch(() => null) : null);
       if (!channel) throw new UserError('prefix.error.notChannel', { option: option.name });
       return channel;
     }
     case OPTION.ROLE: {
       const id = snowflake(raw, /^<@&(\d+)>$/);
-      const role = id ? await message.guild.roles.fetch(id).catch(() => null) : null;
+      const guild = message.guild as unknown as {
+        roles: { cache: { get(key: string): unknown }; fetch(key: string): Promise<unknown> };
+      };
+      const cached = id ? (guild.roles.cache.get(id) as never) : null;
+      const role = cached ?? (id ? await guild.roles.fetch(id).catch(() => null) : null);
       if (!role) throw new UserError('prefix.error.notRole', { option: option.name });
       return role;
     }
@@ -289,7 +301,7 @@ export class PrefixInteraction {
   readonly memberPermissions;
   replied = false;
   deferred = false;
-  private placeholder: Message<true> | null = null;
+  private sent: Message<true> | null = null;
 
   constructor(message: Message<true>, commandName: string, options: PrefixOptions) {
     this.commandName = commandName;
@@ -305,25 +317,32 @@ export class PrefixInteraction {
     this.memberPermissions = message.member?.permissions ?? null;
   }
 
+  /** A message cannot show a loading state, so show the typing indicator instead. */
   async deferReply(): Promise<void> {
     this.deferred = true;
-    if (this.channel.isSendable()) {
-      this.placeholder = (await this.channel.send({ content: '-# ⏳' })) as Message<true>;
+    const channel = this.channel as { isSendable?: () => boolean; sendTyping?: () => Promise<unknown> };
+    if (!channel.isSendable?.() || !channel.sendTyping) return;
+    void channel.sendTyping().catch(() => null);
+  }
+
+  /** First payload becomes the reply, later ones edit it so animations keep one message. */
+  private async deliver(payload: Payload): Promise<void> {
+    if (!this.channel.isSendable()) return;
+    const body = channelSafe(payload) as never;
+    if (this.sent) {
+      await this.sent.edit(body);
+      return;
     }
+    this.sent = (await this.channel.send(body)) as Message<true>;
   }
 
   async editReply(payload: Payload): Promise<void> {
-    const body = channelSafe(payload);
-    if (this.placeholder) {
-      await this.placeholder.edit(body as never);
-      return;
-    }
-    if (this.channel.isSendable()) await this.channel.send(body as never);
+    await this.deliver(payload);
   }
 
   async reply(payload: Payload): Promise<void> {
     this.replied = true;
-    if (this.channel.isSendable()) await this.channel.send(channelSafe(payload) as never);
+    await this.deliver(payload);
   }
 
   async followUp(payload: Payload): Promise<void> {
@@ -331,7 +350,8 @@ export class PrefixInteraction {
   }
 
   async deleteReply(): Promise<void> {
-    await this.placeholder?.delete().catch(() => null);
+    await this.sent?.delete().catch(() => null);
+    this.sent = null;
   }
 }
 
@@ -347,12 +367,13 @@ export interface PrefixContext {
   command: Command;
   args: string[];
   prefix: string;
+  locale?: Locale;
 }
 
 /** Runs a slash command handler from a `k`-prefixed message. */
 export async function runPrefixCommand(message: Message<true>, ctx: PrefixContext): Promise<void> {
   const { command, args, prefix } = ctx;
-  const locale = (await getConfig(message.guildId)).locale;
+  const locale = ctx.locale ?? (await getConfig(message.guildId)).locale;
   const client = message.client as typeof message.client & {
     cooldowns: { hit(userId: string, key: string, seconds: number): number; clear(userId: string, key: string): void };
   };
