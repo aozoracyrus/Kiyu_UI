@@ -88,14 +88,24 @@ export function levelLeaderboardCard(input) {
         })
     });
 }
-function slotReels(reels) {
-    return reels.map((id)=>emo(SYMBOL_BY_ID[id].emoji)).join(' │ ');
+const SLOT_WIDTH = 21;
+/** OwO-style monospace machine: three reels inside a frame, drawn as text. */ export function slotMachine(reels) {
+    const cells = reels.map((id)=>emo(SYMBOL_BY_ID[id].emoji));
+    const border = '─'.repeat(SLOT_WIDTH);
+    const empty = `│${' '.repeat(SLOT_WIDTH)}│`;
+    return [
+        '__ SLOTS __',
+        `┌${border}┐`,
+        `│ ${cells[0] ?? ' '} │ ${cells[1] ?? ' '} │ ${cells[2] ?? ' '} │`,
+        empty,
+        `└${border}┘`
+    ].join('\n');
 }
 export function slotsSpinCard(input) {
     const { locale } = input;
     const lines = [
         ...input.reels ? [
-            `${emo('slot_machine')} ${slotReels(input.reels)}`
+            slotMachine(input.reels)
         ] : [],
         kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
         `${t(locale, 'gambling.slots.spinning')}${'.'.repeat(input.frame % 3 + 1)}`
@@ -103,15 +113,14 @@ export function slotsSpinCard(input) {
     return card({
         title: `${emo('slot_machine')} ${t(locale, 'gambling.slots.title')} — ${sanitizeUserText(input.displayName, 40)}`,
         color: Colors.economy,
-        lines,
-        extra: gifExtra(input.gifUrl)
+        lines
     });
 }
 export function slotsCard(input) {
     const { locale, result } = input;
     const won = result.payout > 0;
     const lines = [
-        `${emo('slot_machine')} ${slotReels(result.reels)}`,
+        slotMachine(result.reels),
         kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
         kv(won ? t(locale, 'gambling.win') : t(locale, 'gambling.lose'), won ? money(result.payout, locale) : money(input.bet, locale)),
         kv(t(locale, 'economy.balance'), money(input.balance, locale))

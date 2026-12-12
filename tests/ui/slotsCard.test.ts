@@ -1,24 +1,44 @@
-import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { slotsSpinCard } from '../../src/ui/cards.js';
+import { slotMachine, slotsCard, slotsSpinCard } from '../../src/ui/cards.js';
 
-describe('slot spin card', () => {
-  it('embeds the reel gif through an attachment reference', () => {
-    const payload = slotsSpinCard({
-      locale: 'vi',
-      bet: 10,
-      displayName: 'Kiyu',
-      frame: 0,
-      gifUrl: 'attachment://slots-spin.gif',
-    });
-    const json = JSON.stringify(payload.components[0]?.toJSON());
-    expect(json).toContain('attachment://slots-spin.gif');
-    expect(json).toContain('"type":12');
+const json = (payload: { components: { toJSON(): unknown }[] }): string =>
+  JSON.stringify(payload.components[0]?.toJSON());
+
+describe('slot machine frame', () => {
+  it('draws three reels inside a text box', () => {
+    const frame = slotMachine(['cherry', 'cherry', 'cherry']);
+    const lines = frame.split('\n');
+    expect(lines[0]).toBe('__ SLOTS __');
+    expect(lines[1]?.startsWith('┌')).toBe(true);
+    expect(lines[4]?.startsWith('└')).toBe(true);
+    expect(lines[2]?.split('│').length).toBe(5);
   });
 
-  it('ships a looping spin gif', async () => {
-    const gif = await readFile(new URL('../../assets/slots/spin.gif', import.meta.url));
-    expect(gif.subarray(0, 6).toString('ascii')).toMatch(/^GIF8[79]a$/);
-    expect(gif.length).toBeGreaterThan(10_000);
+  it('renders the final card with the machine and no attachment', () => {
+    const payload = slotsCard({
+      locale: 'vi',
+      result: {
+        reels: ['cherry', 'cherry', 'cherry'],
+        kind: 'triple',
+        multiplier: 3,
+        payout: 300,
+        net: 200,
+      },
+      bet: 100,
+      balance: 500,
+      displayName: 'Kiyu',
+    });
+    const body = json(payload);
+    expect(body).toContain('__ SLOTS __');
+    expect(body).toContain('Số dư');
+    expect(body).not.toContain('attachment://');
+  });
+
+  it('spinning card shows the reels and the spinning label', () => {
+    const body = json(
+      slotsSpinCard({ locale: 'vi', reels: ['bell', 'bell', 'bell'], bet: 100, displayName: 'Kiyu', frame: 1 }),
+    );
+    expect(body).toContain('__ SLOTS __');
+    expect(body).toContain('Đang quay');
   });
 });

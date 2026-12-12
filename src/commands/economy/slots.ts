@@ -1,6 +1,4 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { AttachmentBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
 import { getConfig } from '../../db/repositories/guildConfigRepo.js';
 import { getBalance } from '../../db/repositories/economyRepo.js';
 import { playSlots } from '../../services/gambling/gamblingService.js';
@@ -10,24 +8,15 @@ import { slotsCard, slotsSpinCard } from '../../ui/cards.js';
 import { displayNameOf, gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
 
-const SPIN_DELAYS_MS = [650, 500, 400];
-const SPIN_GIF = join(process.cwd(), 'assets', 'slots', 'spin.gif');
-const SPIN_GIF_NAME = 'slots-spin.gif';
-const SPIN_GIF_MS = 950;
+const FRAME_DELAYS_MS = [650, 500, 400];
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-
-let cachedGif: Promise<Buffer> | undefined;
-function loadSpinGif(): Promise<Buffer> {
-  cachedGif ??= readFile(SPIN_GIF);
-  return cachedGif;
-}
 
 export default {
   data: new SlashCommandBuilder()
     .setName('slots')
-    .setDescription('Spin the slot machine')
+    .setDescription('Quay máy đánh bạc')
     .addStringOption((o) =>
-      o.setName('bet').setDescription('Bet amount, "all" or "half"').setRequired(true),
+      o.setName('bet').setDescription('Số kcoin cược, "all" hoặc "half"').setRequired(true),
     ),
   cooldownSeconds: 5,
   async execute(interaction) {
@@ -42,36 +31,18 @@ export default {
     const { result, balance: after } = await playSlots(guildId, interaction.user.id, bet);
     const displayName = displayNameOf(interaction);
     const frames = spinFrames(result.reels);
-    const finalCard = slotsCard({ locale, result, bet, balance: after, displayName });
-
-    const gif = await loadSpinGif().catch(() => null);
-    if (gif) {
-      await interaction.editReply({
-        ...slotsSpinCard({
-          locale,
-          bet,
-          displayName,
-          frame: 0,
-          gifUrl: `attachment://${SPIN_GIF_NAME}`,
-        }),
-        files: [new AttachmentBuilder(gif, { name: SPIN_GIF_NAME })],
-      });
-      await sleep(SPIN_GIF_MS);
-      await interaction.editReply({ ...finalCard, attachments: [] });
-      return;
-    }
 
     await interaction.editReply(
       slotsSpinCard({ locale, reels: frames[0]!, bet, displayName, frame: 0 }),
     );
     for (let i = 1; i < frames.length; i++) {
-      await sleep(SPIN_DELAYS_MS[i - 1] ?? 400);
+      await sleep(FRAME_DELAYS_MS[i - 1] ?? 400);
       await interaction.editReply(
         slotsSpinCard({ locale, reels: frames[i]!, bet, displayName, frame: i }),
       );
     }
 
-    await sleep(SPIN_DELAYS_MS[frames.length - 1] ?? 400);
-    await interaction.editReply(finalCard);
+    await sleep(FRAME_DELAYS_MS[frames.length - 1] ?? 400);
+    await interaction.editReply(slotsCard({ locale, result, bet, balance: after, displayName }));
   },
 } satisfies Command;
