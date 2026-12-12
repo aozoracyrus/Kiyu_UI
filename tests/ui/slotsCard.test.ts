@@ -69,15 +69,27 @@ describe('blackjack message', () => {
     createdAt: Date.now(),
   };
 
-  it('renders dealer, player and the action buttons as a plain message', () => {
+  type Node = { type: number; content?: string; components?: Node[]; label?: string; emoji?: { name?: string } };
+
+  const nodes = (payload: ReturnType<typeof blackjackMessage>): Node[] =>
+    (payload.components[0]?.toJSON().components ?? []) as Node[];
+
+  const body = (payload: ReturnType<typeof blackjackMessage>): string =>
+    nodes(payload)
+      .filter((node) => node.type === 10)
+      .map((node) => node.content ?? '')
+      .join('\n');
+
+  it('renders dealer, player and emoji-only buttons inside the card', () => {
     const payload = blackjackMessage({ locale: 'vi', game, balance: 10, displayName: 'Kiyu' });
-    expect(payload.content).toContain('Nhà cái [10+?]');
-    expect(payload.content).toContain('Kiyu [14]');
-    expect(payload.content).toContain('đang chơi');
-    expect(payload.components).toHaveLength(1);
-    const buttons = (payload.components[0]?.toJSON().components ?? []) as { label?: string }[];
-    expect(buttons.map((button) => button.label)).toEqual(['Rút', 'Dừng']);
-    expect(payload).not.toHaveProperty('flags');
+    expect(body(payload)).toContain('Nhà cái [10+?]');
+    expect(body(payload)).toContain('Kiyu [14]');
+    expect(body(payload)).toContain('đang chơi');
+
+    const actionRow = nodes(payload).find((node) => node.type === 1);
+    const buttons = actionRow?.components ?? [];
+    expect(buttons.map((button) => button.label)).toEqual([undefined, undefined]);
+    expect(buttons.map((button) => button.emoji?.name)).toEqual(['✊', '🛑']);
   });
 
   it('shows the settlement without buttons', () => {
@@ -88,7 +100,7 @@ describe('blackjack message', () => {
       balance: 11,
       displayName: 'Kiyu',
     });
-    expect(payload.content).toContain('Bạn thắng');
-    expect(payload.components).toHaveLength(0);
+    expect(body(payload)).toContain('Bạn thắng');
+    expect(nodes(payload).some((node) => node.type === 1)).toBe(false);
   });
 });

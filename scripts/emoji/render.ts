@@ -11,6 +11,8 @@ export interface EmojiSpec {
 }
 
 type Predicate = (x: number, y: number) => boolean;
+
+const CARD_ZOOM = 1.68;
 type Point = readonly [number, number];
 
 const disc = (cx: number, cy: number, r: number): Predicate => (x, y) =>
@@ -452,8 +454,12 @@ export function shapeArt(shape: string): ShapeArt {
     default: {
       if (shape.startsWith('card:')) {
         const [, suit = 'spade', rank = 'A'] = shape.split(':');
-        const face = roundedBox(0.42, 0.58, 0.1);
-        return { fg: face, accent: union(rankMark(rank), suitPip(suit)) };
+        // Discord draws emoji at ~32px, so the card must fill the canvas to stay readable.
+        const zoom = (art: Predicate): Predicate => (x, y) => art(x / CARD_ZOOM, y / CARD_ZOOM);
+        return {
+          fg: zoom(roundedBox(0.42, 0.58, 0.1)),
+          accent: zoom(union(rankMark(rank), suitPip(suit))),
+        };
       }
       return { fg: roundedBox(0.46, 0.46, 0.12) };
     }

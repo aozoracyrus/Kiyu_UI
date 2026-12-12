@@ -165,9 +165,6 @@ export function coinflipCard(input) {
 function cardLabel(card, _locale) {
     return emo(cardEmojiName(card.suit, card.rank.toLowerCase()));
 }
-function btnEmoji(customId, label, style, emoji, disabled = false) {
-    return new ButtonBuilder().setCustomId(customId).setLabel(label).setStyle(style).setEmoji(emoji).setDisabled(disabled);
-}
 /** Compact coin amount for OwO-style sentences: `🪙 1,000`. */ function coins(amount, locale) {
     return `${emo('kcoin')} ${Math.trunc(amount).toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US')}`;
 }
@@ -181,8 +178,8 @@ function btnEmoji(customId, label, style, emoji, disabled = false) {
     };
 }
 /**
- * OwO-style blackjack: a plain message so the card emojis render at full message size,
- * with the dealer row, the player row and the hit/stand/double buttons.
+ * OwO-style blackjack layout: dealer row, player row and emoji-only hit/stand buttons
+ * inside the standard card container.
  */ export function blackjackMessage(input) {
     const { locale, game, settlement } = input;
     const name = sanitizeUserText(input.displayName, 40);
@@ -207,25 +204,29 @@ function btnEmoji(customId, label, style, emoji, disabled = false) {
         game.player.map((card)=>cardLabel(card, locale)).join(' '),
         ''
     ];
+    let color = Colors.ai;
     if (settlement) {
         const sign = settlement.net >= 0 ? '+' : '-';
+        color = settlement.net > 0 ? Colors.win : settlement.net < 0 ? Colors.loss : Colors.neutral;
         lines.push(`🎲 ~ ${t(locale, `blackjack.outcome.${settlement.outcome}`)} ${sign}${coins(Math.abs(settlement.net), locale)} · ${t(locale, 'economy.balance')} ${coins(input.balance, locale)}`);
     } else if (isBlackjack(game.player)) {
+        color = Colors.win;
         lines.push(`🎉 ${t(locale, 'blackjack.blackjack')}`);
     } else {
         lines.push(`🎲 ~ ${t(locale, 'blackjack.inProgress')}`);
     }
     const components = [];
     if (awaiting) {
-        components.push(row(btnEmoji(`bj:${game.id}:hit`, t(locale, 'blackjack.hit'), ButtonStyle.Primary, '✊'), btnEmoji(`bj:${game.id}:stand`, t(locale, 'blackjack.stand'), ButtonStyle.Danger, '🛑')));
+        // Emoji-only buttons so the row reads like OwO's reaction bar.
+        components.push(row(new ButtonBuilder().setCustomId(`bj:${game.id}:hit`).setStyle(ButtonStyle.Primary).setEmoji('✊'), new ButtonBuilder().setCustomId(`bj:${game.id}:stand`).setStyle(ButtonStyle.Danger).setEmoji('🛑')));
     }
-    return {
-        content: lines.join('\n'),
-        components,
-        allowedMentions: {
-            parse: []
-        }
-    };
+    return card({
+        title: `${emo('cards')} ${t(locale, 'blackjack.title')}`,
+        color,
+        lines,
+        rows: components,
+        footer: awaiting ? t(locale, 'blackjack.footer') : undefined
+    });
 }
 export function dropCard(input) {
     return card({

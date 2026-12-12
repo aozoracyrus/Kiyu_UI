@@ -1,4 +1,5 @@
 import { deflateSync } from 'node:zlib';
+const CARD_ZOOM = 1.68;
 const disc = (cx, cy, r)=>(x, y)=>(x - cx) ** 2 + (y - cy) ** 2 <= r * r;
 const ring = (cx, cy, r, thickness)=>(x, y)=>{
         const d = Math.hypot(x - cx, y - cy);
@@ -637,10 +638,11 @@ export function shapeArt(shape) {
             {
                 if (shape.startsWith('card:')) {
                     const [, suit = 'spade', rank = 'A'] = shape.split(':');
-                    const face = roundedBox(0.42, 0.58, 0.1);
+                    // Discord draws emoji at ~32px, so the card must fill the canvas to stay readable.
+                    const zoom = (art)=>(x, y)=>art(x / CARD_ZOOM, y / CARD_ZOOM);
                     return {
-                        fg: face,
-                        accent: union(rankMark(rank), suitPip(suit))
+                        fg: zoom(roundedBox(0.42, 0.58, 0.1)),
+                        accent: zoom(union(rankMark(rank), suitPip(suit)))
                     };
                 }
                 return {

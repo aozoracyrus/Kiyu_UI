@@ -266,21 +266,6 @@ function cardLabel(card: BjCard, _locale: Locale): string {
   return emo(cardEmojiName(card.suit, card.rank.toLowerCase() as CardRank));
 }
 
-function btnEmoji(
-  customId: string,
-  label: string,
-  style: ButtonStyle,
-  emoji: string,
-  disabled = false,
-): ButtonBuilder {
-  return new ButtonBuilder()
-    .setCustomId(customId)
-    .setLabel(label)
-    .setStyle(style)
-    .setEmoji(emoji)
-    .setDisabled(disabled);
-}
-
 export interface PlainMessage {
   content: string;
   components: Row[];
@@ -298,8 +283,8 @@ function plain(content: string, components: Row[] = []): PlainMessage {
 }
 
 /**
- * OwO-style blackjack: a plain message so the card emojis render at full message size,
- * with the dealer row, the player row and the hit/stand/double buttons.
+ * OwO-style blackjack layout: dealer row, player row and emoji-only hit/stand buttons
+ * inside the standard card container.
  */
 export function blackjackMessage(input: {
   locale: Locale;
@@ -307,7 +292,7 @@ export function blackjackMessage(input: {
   settlement?: Settlement;
   balance: number;
   displayName: string;
-}): PlainMessage {
+}): CardPayload {
   const { locale, game, settlement } = input;
   const name = sanitizeUserText(input.displayName, 40);
   const awaiting = game.status === 'awaiting' && !settlement;
@@ -329,8 +314,10 @@ export function blackjackMessage(input: {
     '',
   ];
 
+  let color: number = Colors.ai;
   if (settlement) {
     const sign = settlement.net >= 0 ? '+' : '-';
+    color = settlement.net > 0 ? Colors.win : settlement.net < 0 ? Colors.loss : Colors.neutral;
     lines.push(
       `🎲 ~ ${t(locale, `blackjack.outcome.${settlement.outcome}`)} ${sign}${coins(
         Math.abs(settlement.net),
@@ -338,6 +325,7 @@ export function blackjackMessage(input: {
       )} · ${t(locale, 'economy.balance')} ${coins(input.balance, locale)}`,
     );
   } else if (isBlackjack(game.player)) {
+    color = Colors.win;
     lines.push(`🎉 ${t(locale, 'blackjack.blackjack')}`);
   } else {
     lines.push(`🎲 ~ ${t(locale, 'blackjack.inProgress')}`);
@@ -345,15 +333,28 @@ export function blackjackMessage(input: {
 
   const components: Row[] = [];
   if (awaiting) {
+    // Emoji-only buttons so the row reads like OwO's reaction bar.
     components.push(
       row(
-        btnEmoji(`bj:${game.id}:hit`, t(locale, 'blackjack.hit'), ButtonStyle.Primary, '✊'),
-        btnEmoji(`bj:${game.id}:stand`, t(locale, 'blackjack.stand'), ButtonStyle.Danger, '🛑'),
+        new ButtonBuilder()
+          .setCustomId(`bj:${game.id}:hit`)
+          .setStyle(ButtonStyle.Primary)
+          .setEmoji('✊'),
+        new ButtonBuilder()
+          .setCustomId(`bj:${game.id}:stand`)
+          .setStyle(ButtonStyle.Danger)
+          .setEmoji('🛑'),
       ),
     );
   }
 
-  return { content: lines.join('\n'), components, allowedMentions: { parse: [] } };
+  return card({
+    title: `${emo('cards')} ${t(locale, 'blackjack.title')}`,
+    color,
+    lines,
+    rows: components,
+    footer: awaiting ? t(locale, 'blackjack.footer') : undefined,
+  });
 }
 
 export function dropCard(input: { locale: Locale; amount: number; id: string }): CardPayload {
