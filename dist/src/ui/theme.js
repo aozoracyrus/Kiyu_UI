@@ -44,7 +44,6 @@ const BASE_EMOJI_NAMES = [
     'clover',
     'balloon',
     'ticket',
-    'fingers_crossed',
     'sparkles',
     'crown',
     'warning',
@@ -98,7 +97,6 @@ const BASE_FALLBACK = {
     clover: '\u{1F340}',
     balloon: '\u{1F388}',
     ticket: '\u{1F39F}\u{FE0F}',
-    fingers_crossed: '\u{1F91E}',
     sparkles: '\u{2728}',
     crown: '\u{1F451}',
     warning: '\u{26A0}\u{FE0F}',
@@ -122,4 +120,4 @@ export const UNICODE_FALLBACK = {
     ...CARD_FALLBACK
 };
 export const BRAND = 'Kiyu UI';
-/** Bump whenever `scripts/emoji/render.ts` changes the artwork so boot can re-upload it. */ export const EMOJI_ART_VERSION = 3;
+/** Bump whenever `scripts/emoji/render.ts` changes the artwork so boot can re-upload it. */ export const EMOJI_ART_VERSION = 4;

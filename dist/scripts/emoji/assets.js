@@ -119,7 +119,8 @@ const ENTRIES = [
             'bag',
             'money',
             'rich'
-        ]
+        ],
+        file: 'emojis/fluent/money_bag.png'
     },
     {
         name: 'money_wings',
@@ -130,7 +131,8 @@ const ENTRIES = [
             'transfer',
             'pay',
             'fly'
-        ]
+        ],
+        file: 'emojis/fluent/money_wings.png'
     },
     {
         name: 'slot_machine',
@@ -326,7 +328,8 @@ const ENTRIES = [
             'trophy',
             'rank',
             'winner'
-        ]
+        ],
+        file: 'emojis/fluent/trophy.png'
     },
     {
         name: 'medal_gold',
@@ -337,7 +340,8 @@ const ENTRIES = [
             'medal',
             'first',
             'gold'
-        ]
+        ],
+        file: 'emojis/fluent/medal_gold.png'
     },
     {
         name: 'medal_silver',
@@ -348,7 +352,8 @@ const ENTRIES = [
             'medal',
             'second',
             'silver'
-        ]
+        ],
+        file: 'emojis/fluent/medal_silver.png'
     },
     {
         name: 'medal_bronze',
@@ -359,7 +364,8 @@ const ENTRIES = [
             'medal',
             'third',
             'bronze'
-        ]
+        ],
+        file: 'emojis/fluent/medal_bronze.png'
     },
     {
         name: 'hourglass',
@@ -370,7 +376,8 @@ const ENTRIES = [
             'time',
             'wait',
             'cooldown'
-        ]
+        ],
+        file: 'emojis/fluent/hourglass.png'
     },
     {
         name: 'battery',
@@ -381,7 +388,8 @@ const ENTRIES = [
             'ping',
             'latency',
             'power'
-        ]
+        ],
+        file: 'emojis/fluent/battery.png'
     },
     {
         name: 'robot',
@@ -392,7 +400,8 @@ const ENTRIES = [
             'ai',
             'bot',
             'gemini'
-        ]
+        ],
+        file: 'emojis/fluent/robot.png'
     },
     {
         name: 'hammer',
@@ -403,7 +412,8 @@ const ENTRIES = [
             'mod',
             'ban',
             'hammer'
-        ]
+        ],
+        file: 'emojis/fluent/hammer.png'
     },
     {
         name: 'lock',
@@ -414,7 +424,8 @@ const ENTRIES = [
             'lock',
             'close',
             'channel'
-        ]
+        ],
+        file: 'emojis/fluent/lock.png'
     },
     {
         name: 'tada',
@@ -425,7 +436,8 @@ const ENTRIES = [
             'party',
             'drop',
             'celebrate'
-        ]
+        ],
+        file: 'emojis/fluent/tada.png'
     },
     {
         name: 'gift',
@@ -437,7 +449,7 @@ const ENTRIES = [
             'prize',
             'present'
         ],
-        file: 'emojis/vendor/twemoji/1f381.png'
+        file: 'emojis/fluent/gift.png'
     },
     {
         name: 'confetti',
@@ -449,7 +461,7 @@ const ENTRIES = [
             'confetti',
             'celebrate'
         ],
-        file: 'emojis/vendor/twemoji/1f38a.png'
+        file: 'emojis/fluent/confetti.png'
     },
     {
         name: 'party_face',
@@ -461,7 +473,7 @@ const ENTRIES = [
             'party',
             'winner'
         ],
-        file: 'emojis/vendor/twemoji/1f973.png'
+        file: 'emojis/fluent/party_face.png'
     },
     {
         name: 'clover',
@@ -473,7 +485,7 @@ const ENTRIES = [
             'luck',
             'lucky'
         ],
-        file: 'emojis/vendor/twemoji/1f340.png'
+        file: 'emojis/fluent/clover.png'
     },
     {
         name: 'balloon',
@@ -485,7 +497,7 @@ const ENTRIES = [
             'party',
             'celebrate'
         ],
-        file: 'emojis/vendor/twemoji/1f388.png'
+        file: 'emojis/fluent/balloon.png'
     },
     {
         name: 'ticket',
@@ -497,19 +509,7 @@ const ENTRIES = [
             'entry',
             'raffle'
         ],
-        file: 'emojis/vendor/twemoji/1f39f.png'
-    },
-    {
-        name: 'fingers_crossed',
-        shape: 'hands',
-        palette: 'amber',
-        unicode: '🤞',
-        keywords: [
-            'giveaway',
-            'luck',
-            'draw'
-        ],
-        file: 'emojis/vendor/twemoji/1f91e.png'
+        file: 'emojis/fluent/ticket.png'
     },
     {
         name: 'sparkles',
@@ -521,7 +521,7 @@ const ENTRIES = [
             'shine',
             'rare'
         ],
-        file: 'emojis/vendor/twemoji/2728.png'
+        file: 'emojis/fluent/sparkles.png'
     },
     {
         name: 'crown',
@@ -533,7 +533,7 @@ const ENTRIES = [
             'winner',
             'king'
         ],
-        file: 'emojis/vendor/twemoji/1f451.png'
+        file: 'emojis/fluent/crown.png'
     },
     {
         name: 'warning',
@@ -544,7 +544,8 @@ const ENTRIES = [
             'warn',
             'caution',
             'error'
-        ]
+        ],
+        file: 'emojis/fluent/warning.png'
     },
     {
         name: 'wrench',
@@ -555,7 +556,8 @@ const ENTRIES = [
             'config',
             'setup',
             'tools'
-        ]
+        ],
+        file: 'emojis/fluent/wrench.png'
     },
     {
         name: 'scissors',
@@ -566,7 +568,8 @@ const ENTRIES = [
             'purge',
             'cut',
             'delete'
-        ]
+        ],
+        file: 'emojis/fluent/scissors.png'
     },
     {
         name: 'chart',
@@ -577,7 +580,8 @@ const ENTRIES = [
             'leaderboard',
             'stats',
             'chart'
-        ]
+        ],
+        file: 'emojis/fluent/chart.png'
     },
     {
         name: 'check',
@@ -588,7 +592,8 @@ const ENTRIES = [
             'ok',
             'success',
             'done'
-        ]
+        ],
+        file: 'emojis/fluent/check.png'
     },
     {
         name: 'cross',
@@ -599,7 +604,8 @@ const ENTRIES = [
             'no',
             'fail',
             'cancel'
-        ]
+        ],
+        file: 'emojis/fluent/cross.png'
     },
     {
         name: 'dice',

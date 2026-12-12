@@ -26,6 +26,36 @@ function sample(img, x, y, channel) {
     const cy = Math.min(img.height - 1, Math.max(0, y));
     return img.data[(cy * img.width + cx) * 4 + channel];
 }
+function areaAverage(img, x0, y0, x1, y1) {
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let a = 0;
+    let n = 0;
+    for(let y = Math.floor(y0); y < Math.ceil(y1); y++){
+        for(let x = Math.floor(x0); x < Math.ceil(x1); x++){
+            const i = (Math.min(img.height - 1, Math.max(0, y)) * img.width + Math.min(img.width - 1, Math.max(0, x))) * 4;
+            const alpha = img.data[i + 3];
+            r += img.data[i] * alpha;
+            g += img.data[i + 1] * alpha;
+            b += img.data[i + 2] * alpha;
+            a += alpha;
+            n++;
+        }
+    }
+    if (n === 0 || a === 0) return [
+        0,
+        0,
+        0,
+        0
+    ];
+    return [
+        r / a,
+        g / a,
+        b / a,
+        a / n
+    ];
+}
 function bilinear(img, x, y, channel) {
     const x0 = Math.floor(x);
     const y0 = Math.floor(y);
@@ -66,6 +96,15 @@ function bilinear(img, x, y, channel) {
             const inside = x >= offsetX && x < offsetX + outW && y >= offsetY && y < offsetY + outH;
             if (!inside) {
                 out.data[idx + 3] = 0;
+                continue;
+            }
+            const stepX = inkW / outW;
+            const stepY = inkH / outH;
+            if (stepX >= 1 || stepY >= 1) {
+                const pixel = areaAverage(img, sx, sy, sx + stepX, sy + stepY);
+                for(let c = 0; c < 4; c++){
+                    out.data[idx + c] = Math.max(0, Math.min(255, Math.round(pixel[c])));
+                }
                 continue;
             }
             for(let c = 0; c < 4; c++){

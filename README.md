@@ -27,7 +27,7 @@ There is **no web dashboard**, and every command runs from slash or from the gui
 | Utility | `/help` (module select menu), `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar` |
 | Giveaways | `/giveaway create` (prize, duration, winners, channel), entry button with join/leave toggle, live entry count, `/giveaway end`, `/giveaway reroll`, `/giveaway list`; timers resume after a restart |
 | i18n | Vietnamese + English, per-guild locale, all copy in `locales/*.json` |
-| Emoji | 99 application emojis (52-card deck + UI icons, Twemoji slot symbols and giveaway icons, avatar-engraved coin face), unicode fallback |
+| Emoji | 99 application emojis (52-card deck + Fluent 3D UI icons + Twemoji slot symbols + avatar-engraved coin face), unicode fallback |
 
 ---
 
@@ -184,6 +184,11 @@ With `DEV_GUILD_ID` set, commands deploy to that guild instantly. Without it the
 
 Every emoji is grown to touch its 128×128 canvas before upload (`scripts/emoji/fit.ts`), because
 Discord draws inline emoji at a fixed size: transparent padding is lost space.
+
+UI icons use Microsoft **Fluent Emoji (3D)** artwork vendored under `assets/emojis/fluent/`
+(MIT, see the LICENSE next to it) instead of Twemoji, which reads as plain Unicode at chat size.
+Gambling art stays procedural or Twemoji: the slot symbols, the 52-card deck and the engraved
+coin face.
 
 Artwork changes ship automatically: the bot compares `EMOJI_ART_VERSION` (`src/ui/theme.ts`) with
 the version stored per emoji and re-runs the sync script at boot when they differ. Set
