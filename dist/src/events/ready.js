@@ -2,14 +2,14 @@ import { ActivityType, Events } from 'discord.js';
 import { logger } from '../core/logger.js';
 import { syncCommands } from '../core/commandSync.js';
 import { warmEmojiCache } from '../core/emojiBoot.js';
-import { syncEmojiArt } from '../core/emojiArt.js';
+import { startEmojiArtSync } from '../core/emojiArt.js';
 import { resumeGiveaways } from '../services/giveaway/giveawayService.js';
 export default {
     name: Events.ClientReady,
     once: true,
     async execute (client) {
-        let count = await warmEmojiCache();
-        if (await syncEmojiArt()) count = await warmEmojiCache();
+        const count = await warmEmojiCache();
+        void startEmojiArtSync();
         const sync = await syncCommands(client).catch((err)=>{
             logger.warn({
                 err
