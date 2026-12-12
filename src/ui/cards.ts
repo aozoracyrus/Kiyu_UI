@@ -344,13 +344,6 @@ export function blackjackMessage(input: {
       row(
         btnEmoji(`bj:${game.id}:hit`, t(locale, 'blackjack.hit'), ButtonStyle.Primary, '✊'),
         btnEmoji(`bj:${game.id}:stand`, t(locale, 'blackjack.stand'), ButtonStyle.Danger, '🛑'),
-        btnEmoji(
-          `bj:${game.id}:double`,
-          t(locale, 'blackjack.double'),
-          ButtonStyle.Success,
-          '💰',
-          game.doubled || game.player.length !== 2,
-        ),
       ),
     );
   }

@@ -68,6 +68,8 @@ describe('blackjack message', () => {
     expect(payload.content).toContain('Kiyu [14]');
     expect(payload.content).toContain('đang chơi');
     expect(payload.components).toHaveLength(1);
+    const buttons = (payload.components[0]?.toJSON().components ?? []) as { label?: string }[];
+    expect(buttons.map((button) => button.label)).toEqual(['Rút', 'Dừng']);
     expect(payload).not.toHaveProperty('flags');
   });
 
