@@ -108,6 +108,26 @@ git pull origin main
 node index.js         # root shim: uses dist/bundle/index.mjs, else dist/src/index.js
 ```
 
+Hosting panels (Pterodactyl / Wispbyte) need exactly these settings:
+
+| Field | Value |
+| --- | --- |
+| Repository | `https://github.com/aozoracyrus/Kiyu_UI.git` |
+| Branch | `main` |
+| Startup command | `node index.js` |
+| Deploy steps | `git pull origin main` and nothing else |
+
+Delete the panel's default `npm ci` / `npm install` / `npm run build` steps: the compiled bundle is
+committed, so a deploy is a checkout plus a restart.
+
+When the container has no `.git` yet (fresh server, or the folder was cleaned) the pull fails with
+`fatal: not a git repository`. Repair it once, then keep using `git pull origin main`:
+
+```bash
+git init -q && git remote add origin https://github.com/aozoracyrus/Kiyu_UI.git 2>/dev/null; \
+  git fetch --depth 1 origin main && git reset --hard FETCH_HEAD && git branch -M main
+```
+
 The scripts are bundled too: `node dist/bundle/deploy-commands.mjs`, `node dist/bundle/sync-emojis.mjs`.
 
 Fallback when a bundle ever misbehaves: `npm ci --omit=dev` and run `node dist/src/index.js`
