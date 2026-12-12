@@ -175,6 +175,7 @@ export default {
           color: Colors.neutral,
           lines: [
             kv(t(locale, 'config.locale'), config.locale),
+            kv(t(locale, 'config.prefix'), `\`${config.prefix}\``),
             kv(t(locale, 'config.aiEnabled'), String(config.ai.enabled)),
             kv(t(locale, 'ai.stats.model'), resolveModel(config.ai.model, env.GEMINI_MODEL)),
             kv(t(locale, 'config.xpRange'), `${L.xpMin} - ${L.xpMax}`),

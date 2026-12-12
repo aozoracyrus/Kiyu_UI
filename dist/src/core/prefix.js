@@ -42,8 +42,11 @@ const OPTION = {
     return tokens;
 }
 export function parsePrefix(content, prefix) {
-    if (!prefix || !content.startsWith(prefix)) return null;
-    const rest = content.slice(prefix.length).trim();
+    if (!prefix) return null;
+    const trimmed = content.trimStart();
+    if (trimmed.length <= prefix.length) return null;
+    if (trimmed.slice(0, prefix.length).toLowerCase() !== prefix.toLowerCase()) return null;
+    const rest = trimmed.slice(prefix.length).trim();
     if (!rest) return null;
     const tokens = tokenize(rest);
     const name = tokens.shift();
@@ -51,6 +54,18 @@ export function parsePrefix(content, prefix) {
         name: name.toLowerCase(),
         args: tokens
     } : null;
+}
+const ALIEN_PREFIX = /^[!?.,;:$>#~\-+*/]/;
+/**
+ * Detects `!balance` style messages when the guild prefix is something else, so the bot can
+ * answer with the real prefix instead of staying silent.
+ */ export function wrongPrefixCommand(content, prefix) {
+    const trimmed = content.trimStart();
+    if (!ALIEN_PREFIX.test(trimmed)) return null;
+    if (trimmed.toLowerCase().startsWith(prefix.toLowerCase())) return null;
+    const token = trimmed.split(/\s+/)[0] ?? '';
+    const name = token.replace(/^[^\p{L}\p{N}]+/u, '').toLowerCase();
+    return name || null;
 }
 const TRUTHY = new Set([
     'true',

@@ -284,7 +284,13 @@ k config view
 k help
 ```
 
-The prefix is stored per guild (`GuildConfig.prefix`) and changed with `/setprefix`.
+The prefix is stored per guild (`GuildConfig.prefix`) and changed with `/setprefix`; `/config view`
+shows it. Matching ignores case and leading spaces, so `K balance` works. A message that uses another
+prefix (`!balance`) gets a one-line hint with the real prefix instead of silence, and so does a bare
+`k`.
+
+Message content requires the **MESSAGE CONTENT** privileged intent in the Discord developer portal;
+without it the bot stays online but sees empty messages, and the first such message logs a warning.
 Positional arguments map onto the command options, `@user`/`#channel`/`@role` mentions
 are resolved, quoted text stays together (`k say "xin chào"`), and the same permission
 gate (`can()`) and cooldowns apply.

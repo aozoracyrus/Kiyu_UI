@@ -7,10 +7,35 @@ import { dropService } from '../services/drops/dropService.js';
 import { routeMessage } from '../services/ai/router.js';
 import { levelUpCard, dropCard } from '../ui/cards.js';
 import { logger } from '../core/logger.js';
-import { parsePrefix, runPrefixCommand } from '../core/prefix.js';
+import { parsePrefix, runPrefixCommand, wrongPrefixCommand } from '../core/prefix.js';
+import { t } from '../core/i18n.js';
+import { card } from '../ui/cv2.js';
+import { emo } from '../ui/emoji.js';
+import { Colors } from '../ui/theme.js';
 import { repostSticky } from '../services/sticky/stickyService.js';
 
 const DROP_TTL_MS = 60_000;
+const HINT_COOLDOWN_S = 60;
+let warnedNoContent = false;
+
+async function hintPrefix(
+  message: Message<true>,
+  config: GuildConfigShape,
+  name: string,
+): Promise<void> {
+  const client = message.client;
+  if (client.cooldowns.hit(message.author.id, 'prefix-hint', HINT_COOLDOWN_S) > 0) return;
+  if (!message.channel.isSendable()) return;
+  await message.channel.send(
+    card({
+      title: `${emo('warning')} ${t(config.locale, 'prefix.hint.title')}`,
+      color: Colors.mod,
+      lines: [
+        t(config.locale, 'prefix.hint.body', { prefix: config.prefix, example: `${config.prefix} ${name}` }),
+      ],
+    }),
+  );
+}
 
 async function applyRoleRewards(
   member: GuildMember,
@@ -92,13 +117,32 @@ export default {
     if (client.dedupe.seen(`msg:${message.id}`)) return;
 
     try {
+      if (!message.content && !warnedNoContent) {
+        warnedNoContent = true;
+        logger.warn(
+          { guildId: message.guildId },
+          'messages arrive without content: enable the MESSAGE CONTENT intent in the Discord developer portal',
+        );
+      }
+
       const config = await getConfig(message.guildId);
+
+      if (message.content.trim().toLowerCase() === config.prefix.toLowerCase()) {
+        await hintPrefix(message, config, 'help');
+        return;
+      }
 
       const parsed = parsePrefix(message.content, config.prefix);
       if (parsed) {
         const command = client.commands.get(parsed.name);
         if (command) {
           await runPrefixCommand(message, { command, args: parsed.args, prefix: config.prefix });
+          return;
+        }
+      } else {
+        const alien = wrongPrefixCommand(message.content, config.prefix);
+        if (alien && client.commands.has(alien)) {
+          await hintPrefix(message, config, alien);
           return;
         }
       }

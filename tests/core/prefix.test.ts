@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parsePrefix, PrefixOptions, resolveOptions, tokenize } from '../../src/core/prefix.js';
+import {
+  parsePrefix,
+  PrefixOptions,
+  resolveOptions,
+  tokenize,
+  wrongPrefixCommand,
+} from '../../src/core/prefix.js';
 import type { Message } from 'discord.js';
 
 const fakeMessage = {} as Message<true>;
@@ -24,6 +30,12 @@ describe('parsePrefix', () => {
 
   it('lowercases the command name', () => {
     expect(parsePrefix('k SLOTS 10', 'k')?.name).toBe('slots');
+  });
+
+  it('ignores the case of the prefix and leading spaces', () => {
+    expect(parsePrefix('K balance', 'k')).toEqual({ name: 'balance', args: [] });
+    expect(parsePrefix('  k balance', 'k')).toEqual({ name: 'balance', args: [] });
+    expect(parsePrefix('k balance', 'K')).toEqual({ name: 'balance', args: [] });
   });
 });
 
@@ -78,5 +90,19 @@ describe('resolveOptions', () => {
     expect(empty.getString('missing')).toBeNull();
     expect(empty.getInteger('missing')).toBeNull();
     expect(empty.getBoolean('missing')).toBeNull();
+  });
+});
+
+describe('wrongPrefixCommand', () => {
+  it('flags another common prefix in front of a real command', () => {
+    expect(wrongPrefixCommand('!balance', 'k')).toBe('balance');
+    expect(wrongPrefixCommand('.slots 100', 'k')).toBe('slots');
+    expect(wrongPrefixCommand('$daily', 'k')).toBe('daily');
+  });
+
+  it('stays quiet for plain chat and for the configured prefix', () => {
+    expect(wrongPrefixCommand('k balance', 'k')).toBeNull();
+    expect(wrongPrefixCommand('hello there', 'k')).toBeNull();
+    expect(wrongPrefixCommand('I like ! cake', 'k')).toBeNull();
   });
 });
