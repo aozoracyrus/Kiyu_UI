@@ -1,4 +1,4 @@
-import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { can } from '../../core/permissions.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 import { t } from '../../core/i18n.js';
@@ -24,7 +24,7 @@ export default {
     )
     .addBooleanOption((o) => o.setName('remove').setDescription('Xoá sticky của kênh này')),
   async execute(interaction) {
-    await interaction.deferReply();
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const locale = await localeOf(interaction);
     const guildId = gid(interaction);
     if (!(await can(interaction, PermissionFlagsBits.ManageGuild))) {

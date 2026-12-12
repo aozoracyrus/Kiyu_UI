@@ -1,4 +1,4 @@
-import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { can } from '../../core/permissions.js';
 import { gid, localeOf } from '../../core/cmdHelpers.js';
 import { t } from '../../core/i18n.js';
@@ -10,7 +10,9 @@ import { UserError } from '../../types/errors.js';
 export default {
     data: new SlashCommandBuilder().setName('stick').setDescription('Ghim tin nhắn tự động: luôn nằm cuối kênh').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addStringOption((o)=>o.setName('text').setDescription('Nội dung sticky (bỏ trống để xem/xoá)').setMaxLength(2000)).addBooleanOption((o)=>o.setName('remove').setDescription('Xoá sticky của kênh này')),
     async execute (interaction) {
-        await interaction.deferReply();
+        await interaction.deferReply({
+            flags: MessageFlags.Ephemeral
+        });
         const locale = await localeOf(interaction);
         const guildId = gid(interaction);
         if (!await can(interaction, PermissionFlagsBits.ManageGuild)) {

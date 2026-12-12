@@ -1,4 +1,4 @@
-import { PermissionFlagsBits, SlashCommandBuilder, type Channel } from 'discord.js';
+import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type Channel } from 'discord.js';
 import { can } from '../../core/permissions.js';
 import { localeOf } from '../../core/cmdHelpers.js';
 import { t } from '../../core/i18n.js';
@@ -31,7 +31,7 @@ export default {
       o.setName('channel').setDescription('Kênh đích (mặc định kênh hiện tại)').setRequired(false),
     ),
   async execute(interaction) {
-    await interaction.deferReply();
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const locale = await localeOf(interaction);
     if (!(await can(interaction, PermissionFlagsBits.ManageGuild))) {
       throw new UserError('common.error.permission');
