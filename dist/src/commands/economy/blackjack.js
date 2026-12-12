@@ -4,7 +4,7 @@ import { getBalance } from '../../db/repositories/economyRepo.js';
 import { parseBet } from '../../services/gambling/bets.js';
 import { actBlackjack, startBlackjack } from '../../services/gambling/gamblingService.js';
 import { blackjackStore } from '../../services/gambling/blackjack/store.js';
-import { blackjackCard } from '../../ui/cards.js';
+import { blackjackMessage } from '../../ui/cards.js';
 import { displayNameOf, gid, localeOf } from '../../core/cmdHelpers.js';
 const TURN_TIMEOUT_MS = 90_000;
 export default {
@@ -24,7 +24,7 @@ export default {
             userId: interaction.user.id,
             bet
         });
-        const message = await interaction.editReply(blackjackCard({
+        const message = await interaction.editReply(blackjackMessage({
             locale,
             game: outcome.game,
             settlement: outcome.settlement,
@@ -40,7 +40,7 @@ export default {
                 if (!game || game.status !== 'awaiting') return;
                 try {
                     const result = await actBlackjack(gameId, userId, 'stand');
-                    await message.edit(blackjackCard({
+                    await message.edit(blackjackMessage({
                         locale,
                         game: result.game,
                         settlement: result.settlement,

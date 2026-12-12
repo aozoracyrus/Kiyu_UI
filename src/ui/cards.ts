@@ -149,15 +149,18 @@ export function levelLeaderboardCard(input: {
 
 const SLOT_WIDTH = 21;
 
-/** OwO-style monospace machine: three reels inside a frame, drawn as text. */
-export function slotMachine(reels: readonly SlotSymbolId[]): string {
+/**
+ * OwO-style monospace machine. Custom emojis render at full message size only in plain
+ * message content, so the frame is sent as text instead of a Components V2 card.
+ */
+export function slotMachine(reels: readonly SlotSymbolId[], suffix = ''): string {
   const cells = reels.map((id) => emo(SYMBOL_BY_ID[id].emoji));
   const border = '─'.repeat(SLOT_WIDTH);
   const empty = `│${' '.repeat(SLOT_WIDTH)}│`;
   return [
     '__ SLOTS __',
     `┌${border}┐`,
-    `│ ${cells[0] ?? ' '} │ ${cells[1] ?? ' '} │ ${cells[2] ?? ' '} │`,
+    `│ ${cells[0] ?? ' '} │ ${cells[1] ?? ' '} │ ${cells[2] ?? ' '} │${suffix ? `  ${suffix}` : ''}`,
     empty,
     `└${border}┘`,
   ].join('\n');
@@ -169,18 +172,13 @@ export function slotsSpinCard(input: {
   bet: number;
   displayName: string;
   frame: number;
-}): CardPayload {
+}): PlainMessage {
   const { locale } = input;
-  const lines = [
-    ...(input.reels ? [slotMachine(input.reels)] : []),
-    kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
-    `${t(locale, 'gambling.slots.spinning')}${'.'.repeat((input.frame % 3) + 1)}`,
-  ];
-  return card({
-    title: `${emo('slot_machine')} ${t(locale, 'gambling.slots.title')} — ${sanitizeUserText(input.displayName, 40)}`,
-    color: Colors.economy,
-    lines,
-  });
+  const dots = '.'.repeat((input.frame % 3) + 1);
+  const content = input.reels
+    ? slotMachine(input.reels, `${t(locale, 'gambling.slots.spinning')}${dots}`)
+    : `${t(locale, 'gambling.slots.spinning')}${dots}`;
+  return plain(content);
 }
 
 export function slotsCard(input: {
@@ -189,23 +187,23 @@ export function slotsCard(input: {
   bet: number;
   balance: number;
   displayName: string;
-}): CardPayload {
+}): PlainMessage {
   const { locale, result } = input;
   const won = result.payout > 0;
-  const lines = [
-    slotMachine(result.reels),
-    kv(t(locale, 'gambling.bet'), money(input.bet, locale)),
-    kv(
-      won ? t(locale, 'gambling.win') : t(locale, 'gambling.lose'),
-      won ? money(result.payout, locale) : money(input.bet, locale),
-    ),
-    kv(t(locale, 'economy.balance'), money(input.balance, locale)),
-  ];
-  return card({
-    title: `${emo('slot_machine')} ${t(locale, 'gambling.slots.title')} — ${sanitizeUserText(input.displayName, 40)}`,
-    color: won ? Colors.win : Colors.loss,
-    lines,
-  });
+  const name = sanitizeUserText(input.displayName, 40);
+  const sentence = won
+    ? t(locale, 'gambling.slots.resultWin', {
+        name,
+        bet: coins(input.bet, locale),
+        payout: coins(result.payout, locale),
+      })
+    : t(locale, 'gambling.slots.resultLose', { name, bet: coins(input.bet, locale) });
+  return plain(
+    `${slotMachine(result.reels, sentence)}\n-# ${t(locale, 'economy.balance')} ${coins(
+      input.balance,
+      locale,
+    )}`,
+  );
 }
 
 function gifExtra(url?: string): MediaGalleryBuilder[] {
@@ -263,68 +261,101 @@ function cardLabel(card: BjCard, _locale: Locale): string {
   return emo(cardEmojiName(card.suit, card.rank.toLowerCase() as CardRank));
 }
 
-export function blackjackCard(input: {
+function btnEmoji(
+  customId: string,
+  label: string,
+  style: ButtonStyle,
+  emoji: string,
+  disabled = false,
+): ButtonBuilder {
+  return new ButtonBuilder()
+    .setCustomId(customId)
+    .setLabel(label)
+    .setStyle(style)
+    .setEmoji(emoji)
+    .setDisabled(disabled);
+}
+
+export interface PlainMessage {
+  content: string;
+  components: Row[];
+  allowedMentions: { parse: [] };
+}
+
+/** Compact coin amount for OwO-style sentences: `🪙 1,000`. */
+function coins(amount: number, locale: Locale): string {
+  return `${emo('kcoin')} ${Math.trunc(amount).toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US')}`;
+}
+
+/** Plain message payload: no Components V2, so custom emojis keep their full size. */
+function plain(content: string, components: Row[] = []): PlainMessage {
+  return { content, components, allowedMentions: { parse: [] } };
+}
+
+/**
+ * OwO-style blackjack: a plain message so the card emojis render at full message size,
+ * with the dealer row, the player row and the hit/stand/double buttons.
+ */
+export function blackjackMessage(input: {
   locale: Locale;
   game: BjGame;
   settlement?: Settlement;
   balance: number;
   displayName: string;
-}): CardPayload {
+}): PlainMessage {
   const { locale, game, settlement } = input;
+  const name = sanitizeUserText(input.displayName, 40);
   const awaiting = game.status === 'awaiting' && !settlement;
   const dealerCards = awaiting
-    ? [cardLabel(game.dealer[0]!, locale), `${emo('card_back')}`]
-    : game.dealer.map((c) => cardLabel(c, locale));
-  const playerCards = game.player.map((c) => cardLabel(c, locale));
+    ? [cardLabel(game.dealer[0]!, locale), emo('card_back')]
+    : game.dealer.map((card) => cardLabel(card, locale));
   const dealerTotal = awaiting
     ? handValue([game.dealer[0]!]).total
     : handValue(game.dealer).total;
 
   const lines = [
-    `${t(locale, 'blackjack.dealer')}: ${dealerCards.join(' ')} (${dealerTotal})`,
-    `${t(locale, 'blackjack.you')}: ${playerCards.join(' ')} (${handValue(game.player).total})`,
-    kv(t(locale, 'gambling.bet'), money(game.stake, locale)),
+    t(locale, 'blackjack.intro', { name, bet: coins(game.stake, locale) }),
+    '',
+    `**${t(locale, 'blackjack.dealer')} [${dealerTotal}${awaiting ? '+?' : ''}]**`,
+    dealerCards.join(' '),
+    '',
+    `**${name} [${handValue(game.player).total}]**`,
+    game.player.map((card) => cardLabel(card, locale)).join(' '),
+    '',
   ];
 
   if (settlement) {
+    const sign = settlement.net >= 0 ? '+' : '-';
     lines.push(
-      kv(
-        t(locale, 'blackjack.outcome'),
-        t(locale, `blackjack.outcome.${settlement.outcome}`),
-      ),
-      kv(
-        settlement.net >= 0 ? t(locale, 'gambling.win') : t(locale, 'gambling.lose'),
-        money(Math.abs(settlement.net), locale),
-      ),
-      kv(t(locale, 'economy.balance'), money(input.balance, locale)),
+      `🎲 ~ ${t(locale, `blackjack.outcome.${settlement.outcome}`)} ${sign}${coins(
+        Math.abs(settlement.net),
+        locale,
+      )} · ${t(locale, 'economy.balance')} ${coins(input.balance, locale)}`,
     );
   } else if (isBlackjack(game.player)) {
-    lines.push(t(locale, 'blackjack.blackjack'));
+    lines.push(`🎉 ${t(locale, 'blackjack.blackjack')}`);
+  } else {
+    lines.push(`🎲 ~ ${t(locale, 'blackjack.inProgress')}`);
   }
 
-  const rows: Row[] = [];
+  const components: Row[] = [];
   if (awaiting) {
-    rows.push(
+    components.push(
       row(
-        btn(`bj:${game.id}:hit`, t(locale, 'blackjack.hit'), ButtonStyle.Primary),
-        btn(`bj:${game.id}:stand`, t(locale, 'blackjack.stand'), ButtonStyle.Secondary),
-        btn(
+        btnEmoji(`bj:${game.id}:hit`, t(locale, 'blackjack.hit'), ButtonStyle.Primary, '✊'),
+        btnEmoji(`bj:${game.id}:stand`, t(locale, 'blackjack.stand'), ButtonStyle.Danger, '🛑'),
+        btnEmoji(
           `bj:${game.id}:double`,
           t(locale, 'blackjack.double'),
           ButtonStyle.Success,
+          '💰',
           game.doubled || game.player.length !== 2,
         ),
       ),
     );
   }
 
-  return card({
-    title: `${emo('spade')} ${t(locale, 'blackjack.title')} — ${sanitizeUserText(input.displayName, 40)}`,
-    color: settlement ? (settlement.net > 0 ? Colors.win : settlement.net < 0 ? Colors.loss : Colors.neutral) : Colors.neutral,
-    lines,
-    rows,
-    footer: awaiting ? t(locale, 'blackjack.footer') : undefined,
-  });
+  return { content: lines.join('\n'), components, allowedMentions: { parse: [] } };
 }
 
 export function dropCard(input: { locale: Locale; amount: number; id: string }): CardPayload {

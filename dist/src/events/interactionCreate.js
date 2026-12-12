@@ -6,7 +6,7 @@ import { UserError } from '../types/errors.js';
 import { ephemeralCard } from '../ui/cv2.js';
 import { emo } from '../ui/emoji.js';
 import { Colors } from '../ui/theme.js';
-import { blackjackCard, payResultCard, simpleCard } from '../ui/cards.js';
+import { blackjackMessage, payResultCard, simpleCard } from '../ui/cards.js';
 import { payStore } from '../services/economy/payConfirm.js';
 import { give } from '../services/economy/economyService.js';
 import { dropService } from '../services/drops/dropService.js';
@@ -177,7 +177,7 @@ async function handleBlackjackButton(interaction, id, action) {
     const locale = await safeLocale(interaction.guildId);
     try {
         const outcome = await actBlackjack(id, interaction.user.id, action);
-        await interaction.update(blackjackCard({
+        await interaction.update(blackjackMessage({
             locale,
             game: outcome.game,
             settlement: outcome.settlement,

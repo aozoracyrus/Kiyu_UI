@@ -4,7 +4,7 @@ import { getBalance } from '../../db/repositories/economyRepo.js';
 import { parseBet } from '../../services/gambling/bets.js';
 import { actBlackjack, startBlackjack } from '../../services/gambling/gamblingService.js';
 import { blackjackStore } from '../../services/gambling/blackjack/store.js';
-import { blackjackCard } from '../../ui/cards.js';
+import { blackjackMessage } from '../../ui/cards.js';
 import { displayNameOf, gid, localeOf } from '../../core/cmdHelpers.js';
 import type { Command } from '../../types/index.js';
 
@@ -36,7 +36,7 @@ export default {
     });
 
     const message = await interaction.editReply(
-      blackjackCard({
+      blackjackMessage({
         locale,
         game: outcome.game,
         settlement: outcome.settlement,
@@ -56,7 +56,7 @@ export default {
         try {
           const result = await actBlackjack(gameId, userId, 'stand');
           await message.edit(
-            blackjackCard({
+            blackjackMessage({
               locale,
               game: result.game,
               settlement: result.settlement,
