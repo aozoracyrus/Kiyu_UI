@@ -1,18 +1,16 @@
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { GatewayIntentBits, Options, Partials } from 'discord.js';
 import { DEFAULT_AI_MODEL, isLegacyModel } from './config/aiModels.js';
 import { assertRuntimeEnv, env } from './config/env.js';
 import { KiyuClient } from './client.js';
 import { connectDb, disconnectDb } from './db/connection.js';
-import { loadCommands, loadEvents } from './core/loader.js';
+import { registerCommands, registerEvents } from './core/loader.js';
+import { commands, events } from './generated/registry.js';
 import { logger } from './core/logger.js';
 import { sweepPendingBets } from './db/repositories/pendingBetRepo.js';
 import { payStore } from './services/economy/payConfirm.js';
 import { blackjackStore } from './services/gambling/blackjack/store.js';
 import { stopGiveawayTimers, sweepOverdueGiveaways } from './services/giveaway/giveawayService.js';
 
-const root = dirname(fileURLToPath(import.meta.url));
 const HOUSEKEEPING_MS = 60_000;
 
 async function main(): Promise<void> {
@@ -42,10 +40,8 @@ async function main(): Promise<void> {
     }),
   });
 
-  for (const command of await loadCommands(join(root, 'commands'))) {
-    client.commands.set(command.data.name, command);
-  }
-  await loadEvents(join(root, 'events'), client);
+  registerCommands(client, commands);
+  registerEvents(client, events);
   if (isLegacyModel(env.GEMINI_MODEL)) {
     logger.warn({ model: env.GEMINI_MODEL, fallback: DEFAULT_AI_MODEL }, 'legacy Gemini model configured');
   }

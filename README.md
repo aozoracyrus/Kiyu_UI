@@ -97,20 +97,22 @@ cp .env.example .env
 
 Intents used by the code: `Guilds`, `GuildMembers`, `GuildMessages`, `MessageContent`.
 
-### Deploying without devDependencies
+### Deploying without node_modules
 
-`dist/` is committed, so a server never needs to build. Minimal-footprint deploy (fits a 1 GB
-panel where devDependencies would not):
+`dist/bundle/` is a self-contained esbuild bundle (bot + scripts + every dependency, ~5 MB) and is
+committed. A server therefore needs **no install step at all** — useful on 1 GB panels where
+`node_modules` (78 MB) plus snapshots do not fit:
 
 ```bash
 git pull origin main
-npm ci --omit=dev     # ~78 MB instead of ~182 MB
-npm cache clean --force
-node index.js         # root shim -> dist/index.js (what panels look for)
+node index.js         # root shim: uses dist/bundle/index.mjs, else dist/src/index.js
 ```
 
-Remember to run `npm run build` before committing any `src/` change, otherwise the committed
-`dist/` drifts from the source.
+The scripts are bundled too: `node dist/bundle/deploy-commands.mjs`, `node dist/bundle/sync-emojis.mjs`.
+
+Fallback when a bundle ever misbehaves: `npm ci --omit=dev` and run `node dist/src/index.js`
+(the plain swc build, also committed). Rebuild after changing `src/` with `npm run bundle`
+(bundle) and `npm run build` (swc), then commit `dist/`.
 
 ### 4. Environment
 

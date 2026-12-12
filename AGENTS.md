@@ -93,6 +93,11 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
 - Build uses **swc** (`swc src scripts -d dist --strip-leading-paths`, config in `.swcrc`) so it stays
   under ~150 MB RSS — `tsc` needs ~600 MB and OOMs on hosting panels. `npm run typecheck` still runs
   `tsc --noEmit`; run it before committing. Emit is flat: `dist/index.js`, `dist/commands/...`.
+- Commands and events load from `src/generated/registry.ts`, produced by `npm run gen:registry`
+  (`build`, `bundle` and `dev` run it first). The registry is committed; `tests/core/registry.test.ts`
+  fails if it drifts from the folders.
+- **`dist/bundle/`** is an esbuild bundle with all dependencies inlined (`npm run bundle`); it is what
+  production runs, so a host needs no `node_modules`. `dist/src/` (swc) stays as the fallback build.
 - **`dist/` is committed on purpose**: hosts with ~1 GB disks cannot afford devDependencies. After any
   `src/` or `scripts/` change run `npm run build` and include `dist/` in the commit; servers then only
   run `npm ci --omit=dev`. `npm start` no longer builds (no `prestart`). Keep the root `index.js` shim
