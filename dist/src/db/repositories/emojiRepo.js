@@ -1,4 +1,5 @@
 import { EmojiAssetModel } from '../models/index.js';
+import { EmojiNames } from '../../ui/theme.js';
 export async function upsertEmoji(asset) {
     await EmojiAssetModel.updateOne({
         name: asset.name
@@ -16,13 +17,10 @@ export async function removeEmoji(name) {
 export async function allEmojis() {
     return EmojiAssetModel.find({}).lean().exec();
 }
-export async function staleArtNames(version) {
-    const rows = await EmojiAssetModel.find({
-        artVersion: {
-            $ne: version
-        }
-    }).select('name').lean().exec();
-    return rows.map((row)=>row.name);
+/** Names that are missing from Discord or still carry older artwork. */ export async function staleArtNames(version) {
+    const rows = await EmojiAssetModel.find({}).select('name artVersion').lean().exec();
+    const current = new Set(rows.filter((row)=>row.artVersion === version).map((row)=>row.name));
+    return EmojiNames.filter((name)=>!current.has(name));
 }
 export async function loadEmojiMap() {
     const assets = await allEmojis();
