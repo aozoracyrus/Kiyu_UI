@@ -17,6 +17,14 @@ export async function allEmojis(): Promise<EmojiAssetShape[]> {
   return EmojiAssetModel.find({}).lean<EmojiAssetShape[]>().exec();
 }
 
+export async function staleArtNames(version: number): Promise<string[]> {
+  const rows = await EmojiAssetModel.find({ artVersion: { $ne: version } })
+    .select('name')
+    .lean<{ name: string }[]>()
+    .exec();
+  return rows.map((row) => row.name);
+}
+
 export async function loadEmojiMap(): Promise<Record<string, EmojiEntry>> {
   const assets = await allEmojis();
   const map: Record<string, EmojiEntry> = {};

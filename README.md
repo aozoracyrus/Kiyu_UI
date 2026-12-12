@@ -182,7 +182,12 @@ With `DEV_GUILD_ID` set, commands deploy to that guild instantly. Without it the
 
 ### 6. Emoji pipeline
 
-The slot reel animation uses an animated `spin` emoji (72×72, 12 frames) built from the symbol PNGs:
+Artwork changes ship automatically: the bot compares `EMOJI_ART_VERSION` (`src/ui/theme.ts`) with
+the version stored per emoji and re-runs the sync script at boot when they differ. Set
+`EMOJI_AUTOSYNC=0` to disable that and refresh by hand.
+
+The slot reel animation uses an animated `spin` emoji (128×128, 16 frames) rasterised from the
+vendored Twemoji SVGs:
 
 ```bash
 npm run slots:assets               # writes assets/slots/spin.gif

@@ -23,6 +23,10 @@ const EmojiAssetSchema = new Schema({
         type: String,
         default: ''
     },
+    artVersion: {
+        type: Number,
+        default: 0
+    },
     uploadedAt: {
         type: Date,
         default: ()=>new Date()

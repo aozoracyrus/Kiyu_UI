@@ -5,6 +5,7 @@ import { assertRuntimeEnv, env } from '../src/config/env.js';
 import { connectDb, disconnectDb } from '../src/db/connection.js';
 import { allEmojis, removeEmoji, upsertEmoji } from '../src/db/repositories/emojiRepo.js';
 import { logger } from '../src/core/logger.js';
+import { EMOJI_ART_VERSION } from '../src/ui/theme.js';
 import { EMOJI_ASSETS } from './emoji/assets.js';
 import { emojiUploadPayload } from './emoji/payload.js';
 import { reuploadReason, type StoredEmoji } from './emoji/resync.js';
@@ -240,6 +241,7 @@ async function main(): Promise<void> {
         animated: asset.animated,
         source: 'generated',
         sha256: asset.sha256,
+        artVersion: EMOJI_ART_VERSION,
         uploadedAt: new Date(),
       });
     }

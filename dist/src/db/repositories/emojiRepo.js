@@ -16,6 +16,14 @@ export async function removeEmoji(name) {
 export async function allEmojis() {
     return EmojiAssetModel.find({}).lean().exec();
 }
+export async function staleArtNames(version) {
+    const rows = await EmojiAssetModel.find({
+        artVersion: {
+            $ne: version
+        }
+    }).select('name').lean().exec();
+    return rows.map((row)=>row.name);
+}
 export async function loadEmojiMap() {
     const assets = await allEmojis();
     const map = {};

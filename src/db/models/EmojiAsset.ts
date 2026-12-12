@@ -7,6 +7,7 @@ export interface EmojiAssetShape {
   animated: boolean;
   source: string;
   sha256: string;
+  artVersion: number;
   uploadedAt: Date;
 }
 
@@ -16,6 +17,7 @@ const EmojiAssetSchema = new Schema({
   animated: { type: Boolean, default: false },
   source: { type: String, default: '' },
   sha256: { type: String, default: '' },
+  artVersion: { type: Number, default: 0 },
   uploadedAt: { type: Date, default: () => new Date() },
 });
 
