@@ -163,8 +163,14 @@ are injected as environment variables at runtime.
 ### 5. Register commands
 
 ```bash
-npm run deploy:commands
+npm run deploy:commands                    # honours DEV_GUILD_ID
+node dist/bundle/deploy-commands.mjs --global   # force global
+node dist/bundle/deploy-commands.mjs --clear    # wipe the scope first
 ```
+
+The bot also re-registers commands on boot whenever Discord is missing one or still has a
+removed one, so a new slash command shows up after a restart without a manual deploy
+(`commandsSynced: true` in the ready log).
 
 `BOT_OWNER_ID` is a Discord user id that bypasses every runtime permission check (`src/core/permissions.ts`),
 so the bot owner can run admin/mod commands without Discord permissions. It does not change which commands

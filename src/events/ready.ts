@@ -1,5 +1,6 @@
 import { ActivityType, Events, type Client } from 'discord.js';
 import { logger } from '../core/logger.js';
+import { syncCommands } from '../core/commandSync.js';
 import { warmEmojiCache } from '../core/emojiBoot.js';
 import { resumeGiveaways } from '../services/giveaway/giveawayService.js';
 
@@ -8,6 +9,10 @@ export default {
   once: true,
   async execute(client: Client<true>): Promise<void> {
     const count = await warmEmojiCache();
+    const sync = await syncCommands(client).catch((err: unknown) => {
+      logger.warn({ err }, 'command sync failed');
+      return null;
+    });
     const giveaways = await resumeGiveaways(client).catch((err: unknown) => {
       logger.warn({ err }, 'failed to resume giveaways');
       return 0;
@@ -17,7 +22,15 @@ export default {
       activities: [{ name: '/help', type: ActivityType.Watching }],
     });
     logger.info(
-      { tag: client.user.tag, guilds: client.guilds.cache.size, emojis: count, giveaways },
+      {
+        tag: client.user.tag,
+        guilds: client.guilds.cache.size,
+        emojis: count,
+        giveaways,
+        commands: sync?.registered,
+        commandsSynced: sync?.deploy ?? false,
+        missingCommands: sync?.missing,
+      },
       'Kiyu UI online',
     );
   },

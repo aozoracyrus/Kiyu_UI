@@ -1,5 +1,6 @@
 import { ActivityType, Events } from 'discord.js';
 import { logger } from '../core/logger.js';
+import { syncCommands } from '../core/commandSync.js';
 import { warmEmojiCache } from '../core/emojiBoot.js';
 import { resumeGiveaways } from '../services/giveaway/giveawayService.js';
 export default {
@@ -7,6 +8,12 @@ export default {
     once: true,
     async execute (client) {
         const count = await warmEmojiCache();
+        const sync = await syncCommands(client).catch((err)=>{
+            logger.warn({
+                err
+            }, 'command sync failed');
+            return null;
+        });
         const giveaways = await resumeGiveaways(client).catch((err)=>{
             logger.warn({
                 err
@@ -26,7 +33,10 @@ export default {
             tag: client.user.tag,
             guilds: client.guilds.cache.size,
             emojis: count,
-            giveaways
+            giveaways,
+            commands: sync?.registered,
+            commandsSynced: sync?.deploy ?? false,
+            missingCommands: sync?.missing
         }, 'Kiyu UI online');
     }
 };

@@ -56,6 +56,60 @@ async function discord<T>(path: string, init: RequestInit = {}): Promise<T> {
   throw new Error(`rate limited too many times: ${path}`);
 }
 
+type RenderedAsset = {
+  name: string;
+  image: Buffer;
+  mime: string;
+  animated: boolean;
+  sha256: string;
+};
+
+/**
+ * Report drift without touching Discord. Mongo is optional: when it is unreachable only
+ * missing emojis are reported, because the stored sha256 is what detects changed art.
+ */
+async function runCheck(rendered: RenderedAsset[]): Promise<void> {
+  const existing = await discord<{ items: AppEmoji[] }>(
+    `/applications/${env.DISCORD_CLIENT_ID}/emojis`,
+  );
+  const byName = new Map(existing.items.map((item) => [item.name, item]));
+
+  let stored = new Map<string, StoredEmoji>();
+  let connected = false;
+  try {
+    await connectDb();
+    connected = true;
+    stored = new Map<string, StoredEmoji>(
+      (await allEmojis()).map((asset) => [
+        asset.name,
+        { emojiId: asset.emojiId, sha256: asset.sha256, animated: asset.animated },
+      ]),
+    );
+  } catch (err) {
+    console.log(
+      `check: mongo unavailable (${err instanceof Error ? err.message : String(err)}), presence only`,
+    );
+  }
+
+  try {
+    console.log(
+      `check: ${rendered.length} assets vs ${existing.items.length} Discord emojis${connected ? ' and mongo' : ''}`,
+    );
+    let drift = 0;
+    for (const asset of rendered) {
+      const reason = !byName.has(asset.name)
+        ? 'missing'
+        : (reuploadReason(stored.get(asset.name), asset, false) ?? 'ok');
+      if (reason === 'ok') continue;
+      drift += 1;
+      console.log(`${asset.name}\t${reason}`);
+    }
+    console.log(`${rendered.length} assets, ${drift} out of sync`);
+  } finally {
+    if (connected) await disconnectDb();
+  }
+}
+
 async function main(): Promise<void> {
   const args = new Set(process.argv.slice(2));
   const listOnly = args.has('--list');
@@ -69,9 +123,9 @@ async function main(): Promise<void> {
   const shouldForce = (name: string): boolean =>
     force && (forceNames.length === 0 || forceNames.includes(name));
 
+  console.log('sync: rendering emoji assets...');
   await mkdir(OUT_DIR, { recursive: true });
-  const rendered: { name: string; image: Buffer; mime: string; animated: boolean; sha256: string }[] =
-    [];
+  const rendered: RenderedAsset[] = [];
   for (const spec of EMOJI_ASSETS) {
     const animated = spec.file?.endsWith('.gif') ?? false;
     const image = spec.file ? await readFile(join(ASSETS_DIR, spec.file)) : renderEmojiPng(spec);
@@ -107,6 +161,7 @@ async function main(): Promise<void> {
     'utf8',
   );
   logger.info({ count: rendered.length, dir: OUT_DIR, manifest: MANIFEST }, 'emoji assets rendered');
+  console.log(`sync: ${rendered.length} assets rendered`);
 
   if (listOnly) {
     for (const spec of EMOJI_ASSETS) console.log(`${spec.name}\t${spec.shape}\t${spec.unicode}\t${spec.keywords.join(',')}`);
@@ -120,6 +175,13 @@ async function main(): Promise<void> {
   if (dryRun) return;
 
   assertRuntimeEnv();
+
+  if (args.has('--check')) {
+    await runCheck(rendered);
+    return;
+  }
+
+  console.log('sync: connecting to MongoDB...');
   await connectDb();
   try {
     const existing = await discord<{ items: AppEmoji[] }>(`/applications/${env.DISCORD_CLIENT_ID}/emojis`);
@@ -130,19 +192,6 @@ async function main(): Promise<void> {
         { emojiId: asset.emojiId, sha256: asset.sha256, animated: asset.animated },
       ]),
     );
-    if (args.has('--check')) {
-      let drift = 0;
-      for (const asset of rendered) {
-        const inDiscord = byName.has(asset.name);
-        const reason = !inDiscord
-          ? 'missing'
-          : (reuploadReason(stored.get(asset.name), asset, false) ?? 'ok');
-        if (reason !== 'ok') drift += 1;
-        if (reason !== 'ok') console.log(`${asset.name}\t${reason}`);
-      }
-      console.log(`\n${rendered.length} assets, ${drift} out of sync`);
-      return;
-    }
 
     const emojis: Record<string, GeneratedEntry> = {};
 
@@ -190,6 +239,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  logger.fatal({ err }, 'emoji sync failed');
-  process.exit(1);
+  console.error('emoji sync failed:', err instanceof Error ? err.message : err);
+  process.exitCode = 1;
 });

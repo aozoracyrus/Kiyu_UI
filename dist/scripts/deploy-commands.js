@@ -1,32 +1,42 @@
 import { REST, Routes } from 'discord.js';
 import { assertRuntimeEnv, env } from '../src/config/env.js';
 import { commands } from '../src/generated/registry.js';
-import { logger } from '../src/core/logger.js';
-async function main() {
+/**
+ * Register every command with Discord. `--guild <id>` targets one guild (instant),
+ * `--global` forces global registration even when DEV_GUILD_ID is set, and `--clear`
+ * wipes the scope first so removed commands disappear from the picker.
+ */ async function main() {
     assertRuntimeEnv();
-    const body = commands.map((c)=>c.data.toJSON());
+    const argv = process.argv.slice(2);
+    const guildIndex = argv.indexOf('--guild');
+    const explicitGuild = guildIndex >= 0 ? argv[guildIndex + 1] : undefined;
+    const scope = argv.includes('--global') ? undefined : explicitGuild ?? env.DEV_GUILD_ID;
+    const body = commands.map((command)=>command.data.toJSON());
+    const names = body.map((command)=>command.name).sort();
+    const route = scope ? Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, scope) : Routes.applicationCommands(env.DISCORD_CLIENT_ID);
     const rest = new REST().setToken(env.DISCORD_TOKEN);
-    if (env.DEV_GUILD_ID) {
-        await rest.put(Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, env.DEV_GUILD_ID), {
-            body
+    console.log(`deploying ${body.length} commands ${scope ? `to guild ${scope}` : 'globally'}`);
+    if (argv.includes('--clear')) {
+        await rest.put(route, {
+            body: []
         });
-        logger.info({
-            count: body.length,
-            guildId: env.DEV_GUILD_ID
-        }, 'guild commands deployed');
-        return;
+        console.log('cleared the existing command list');
     }
-    await rest.put(Routes.applicationCommands(env.DISCORD_CLIENT_ID), {
+    await rest.put(route, {
         body
     });
-    logger.info({
-        count: body.length,
-        scope: 'global'
-    }, 'global commands deployed');
+    const registered = await rest.get(route);
+    const registeredNames = registered.map((item)=>item.name).sort();
+    console.log(`registered ${registeredNames.length} commands: ${registeredNames.join(' ')}`);
+    const missing = names.filter((name)=>!registeredNames.includes(name));
+    if (missing.length > 0) {
+        console.error(`missing after deploy: ${missing.join(' ')}`);
+        process.exitCode = 1;
+        return;
+    }
+    console.log('all commands registered — reload Discord (Ctrl+R) to see them');
 }
 main().catch((err)=>{
-    logger.fatal({
-        err
-    }, 'command deployment failed');
-    process.exit(1);
+    console.error('command deployment failed:', err instanceof Error ? err.message : err);
+    process.exitCode = 1;
 });
