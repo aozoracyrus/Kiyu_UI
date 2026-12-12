@@ -10,7 +10,6 @@
   "admin.list.title": "Danh sách admin",
   "admin.remove.body": "{user} không còn quyền admin của Kiyu UI.",
   "admin.remove.title": "Đã gỡ admin",
-  "ai.card.footer": "Gemini • {model}",
   "ai.config.channel": "Kênh",
   "ai.config.enabled": "Bật",
   "ai.config.model": "Model",

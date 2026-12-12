@@ -9,7 +9,8 @@ Kiyu UI combines three product shapes:
 - **OwO-style gambling-only economy** — kcoin earned from `/daily` and drops, spent on slots, coinflip, blackjack. No shop, pets, or lootboxes.
 - **BoltBot-style AI** — Gemini conversations by mention, AI channel, or replying to the bot.
 
-Every response is a **Components V2** card. There is **no web dashboard** and **no message-prefix commands**: slash commands only.
+Command replies are **Components V2** cards; the AI chat answers in plain text like a normal member.
+There is **no web dashboard**, and every command runs from slash or from the guild prefix (`k` by default).
 
 ---
 

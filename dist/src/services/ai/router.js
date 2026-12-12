@@ -6,11 +6,8 @@ import { t } from '../../core/i18n.js';
 import { logger } from '../../core/logger.js';
 import { recordAiReply } from '../../core/metrics.js';
 import { KeyedQueue } from '../../core/queue.js';
-import { card } from '../../ui/cv2.js';
-import { emo } from '../../ui/emoji.js';
 import { capChunks, splitTextForCV2 } from '../../ui/split.js';
 import { stripBotMentions, stripMassMentions } from '../../ui/sanitize.js';
-import { Colors } from '../../ui/theme.js';
 import { UserError } from '../../types/errors.js';
 import * as budget from './budget.js';
 import * as conversation from './conversation.js';
@@ -18,28 +15,16 @@ import { generate } from './gemini.js';
 import { buildSystemPrompt } from './prompt.js';
 const inflight = new Set();
 const queue = new KeyedQueue();
-function aiCard(chunk, locale, model) {
-    return card({
-        title: `${emo('robot')} Kiyu UI AI`,
-        color: Colors.ai,
-        lines: [
-            chunk
-        ],
-        footer: t(locale, 'ai.card.footer', {
-            model
-        })
-    });
-}
+/** Discord's hard limit for message content; the splitter keeps fences intact. */ const MESSAGE_LIMIT = 1900;
 async function replyNotice(message, locale, key, vars, deleteAfterMs) {
     try {
-        const payload = card({
-            title: `${emo('warning')} ${t(locale, 'common.notice.title')}`,
-            color: Colors.error,
-            lines: [
-                t(locale, key, vars)
-            ]
+        const sent = await message.reply({
+            content: `-# ${t(locale, key, vars)}`,
+            allowedMentions: {
+                parse: [],
+                repliedUser: true
+            }
         });
-        const sent = await message.reply(payload);
         setTimeout(()=>{
             void sent.delete().catch(()=>undefined);
         }, deleteAfterMs).unref?.();
@@ -132,20 +117,26 @@ async function isReplyToBot(message, botId) {
             }
             await conversation.appendExchange(message.guildId, message.channelId, message.author.id, text, result.text, cfg);
             const note = t(locale, 'ai.reply.truncated');
-            const chunks = capChunks(splitTextForCV2(result.text), LIMITS.maxAiMessagesPerReply, note);
-            const safeChunks = chunks.map((c)=>stripMassMentions(c));
-            const first = safeChunks[0];
+            const chunks = capChunks(splitTextForCV2(result.text, MESSAGE_LIMIT), LIMITS.maxAiMessagesPerReply, note);
+            const [first, ...rest] = chunks.map((c)=>stripMassMentions(c));
             if (!first) return;
             await message.reply({
-                ...aiCard(first, locale, model),
+                content: first,
                 allowedMentions: {
                     parse: [],
                     repliedUser: true
                 }
             });
             recordAiReply();
-            for (const chunk of safeChunks.slice(1)){
-                if (message.channel.isSendable()) await message.channel.send(aiCard(chunk, locale, model));
+            for (const chunk of rest){
+                if (message.channel.isSendable()) {
+                    await message.channel.send({
+                        content: chunk,
+                        allowedMentions: {
+                            parse: []
+                        }
+                    });
+                }
             }
         });
     } catch (err) {

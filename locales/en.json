@@ -10,7 +10,6 @@
   "admin.list.title": "Admin list",
   "admin.remove.body": "{user} no longer has Kiyu UI admin access.",
   "admin.remove.title": "Admin removed",
-  "ai.card.footer": "Gemini • {model}",
   "ai.config.channel": "Channel",
   "ai.config.enabled": "Enabled",
   "ai.config.model": "Model",
