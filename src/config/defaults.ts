@@ -15,6 +15,8 @@ export interface GuildConfigShape {
   locale: Locale;
   /** User ids allowed to run admin commands in this guild, on top of Discord permissions. */
   admins: string[];
+  /** Message prefix, e.g. `k balance`. Changed with `/setprefix`. */
+  prefix: string;
   ai: {
     enabled: boolean;
     channelId: string | null;
@@ -64,6 +66,7 @@ export interface GuildConfigShape {
 export const DEFAULTS: Omit<GuildConfigShape, 'guildId'> = {
   locale: 'vi',
   admins: [],
+  prefix: 'k',
   ai: {
     enabled: true,
     channelId: null,

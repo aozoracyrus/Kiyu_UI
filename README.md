@@ -216,6 +216,9 @@ Bot admin (the owner list lives in Mongo per guild):
 
 Configuration and utility:
 
+- `/say text [channel]` — staff post through the bot
+- `/stick text|remove` — sticky message that follows the channel bottom
+- `/setprefix prefix` — message prefix, default `k`
 - `/config view|locale|ai|leveling|economy|logs`, `/setup`
 - `/help`, `/ping`, `/stats`, `/uptime`, `/serverinfo`, `/userinfo`, `/avatar`
 
@@ -225,6 +228,23 @@ Giveaways:
 - The entry button toggles: click to join, click again to leave. Winners are drawn with the crypto RNG
   and ping only the winners (`allowedMentions.users`). Running giveaways are stored in Mongo and their
   timers are rebuilt at boot.
+
+### Prefix commands
+
+Every slash command also runs from a message with the guild prefix (default `k`):
+
+```
+k balance
+k slots 100
+k give @user 50
+k config view
+k help
+```
+
+The prefix is stored per guild (`GuildConfig.prefix`) and changed with `/setprefix`.
+Positional arguments map onto the command options, `@user`/`#channel`/`@role` mentions
+are resolved, quoted text stays together (`k say "xin chào"`), and the same permission
+gate (`can()`) and cooldowns apply.
 
 Out-of-scope gameplay (`/shop`, `/pet`, `/hunt`, `/buy`, `/inventory`, …) does not exist and is blocked
 by the scope-gate test.

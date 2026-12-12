@@ -96,6 +96,9 @@ bot and `deploy-commands.ts` stop at `assertRuntimeEnv()`, so command loading ca
 - Commands and events load from `src/generated/registry.ts`, produced by `npm run gen:registry`
   (`build`, `bundle` and `dev` run it first). The registry is committed; `tests/core/registry.test.ts`
   fails if it drifts from the folders.
+- Prefix commands (`k balance`) reuse the slash handlers through `src/core/prefix.ts`:
+  `parsePrefix` → `resolveOptions` → `PrefixInteraction` (a message-backed shim for
+  deferReply/editReply/reply). New commands need no extra work to support the prefix.
 - **`dist/bundle/`** is an esbuild bundle with all dependencies inlined (`npm run bundle`); it is what
   production runs, so a host needs no `node_modules`. `dist/src/` (swc) stays as the fallback build.
 - **`dist/` is committed on purpose**: hosts with ~1 GB disks cannot afford devDependencies. After any

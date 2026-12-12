@@ -7,6 +7,7 @@ function withDefaults(doc) {
         guildId: doc.guildId,
         locale: doc.locale ?? DEFAULTS.locale,
         admins: doc.admins ?? [],
+        prefix: doc.prefix || DEFAULTS.prefix,
         ai: {
             ...DEFAULTS.ai,
             ...doc.ai ?? {}

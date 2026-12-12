@@ -4,41 +4,44 @@ import cmd1 from '../commands/admin/listadmins.js';
 import cmd2 from '../commands/admin/removeadmin.js';
 import cmd3 from '../commands/ai/ai.js';
 import cmd4 from '../commands/config/config.js';
-import cmd5 from '../commands/config/setup.js';
-import cmd6 from '../commands/economy/addkcoin.js';
-import cmd7 from '../commands/economy/balance.js';
-import cmd8 from '../commands/economy/blackjack.js';
-import cmd9 from '../commands/economy/coinflip.js';
-import cmd10 from '../commands/economy/daily.js';
-import cmd11 from '../commands/economy/economy.js';
-import cmd12 from '../commands/economy/give.js';
-import cmd13 from '../commands/economy/leaderboard.js';
-import cmd14 from '../commands/economy/profile.js';
-import cmd15 from '../commands/economy/slots.js';
-import cmd16 from '../commands/leveling/levels.js';
-import cmd17 from '../commands/leveling/rank.js';
-import cmd18 from '../commands/moderation/ban.js';
-import cmd19 from '../commands/moderation/case.js';
-import cmd20 from '../commands/moderation/delwarn.js';
-import cmd21 from '../commands/moderation/kick.js';
-import cmd22 from '../commands/moderation/lock.js';
-import cmd23 from '../commands/moderation/modlog.js';
-import cmd24 from '../commands/moderation/purge.js';
-import cmd25 from '../commands/moderation/slowmode.js';
-import cmd26 from '../commands/moderation/timeout.js';
-import cmd27 from '../commands/moderation/unban.js';
-import cmd28 from '../commands/moderation/unlock.js';
-import cmd29 from '../commands/moderation/untimeout.js';
-import cmd30 from '../commands/moderation/warn.js';
-import cmd31 from '../commands/moderation/warnings.js';
-import cmd32 from '../commands/utility/avatar.js';
-import cmd33 from '../commands/utility/giveaway.js';
-import cmd34 from '../commands/utility/help.js';
-import cmd35 from '../commands/utility/ping.js';
-import cmd36 from '../commands/utility/serverinfo.js';
-import cmd37 from '../commands/utility/stats.js';
-import cmd38 from '../commands/utility/uptime.js';
-import cmd39 from '../commands/utility/userinfo.js';
+import cmd5 from '../commands/config/setprefix.js';
+import cmd6 from '../commands/config/setup.js';
+import cmd7 from '../commands/economy/addkcoin.js';
+import cmd8 from '../commands/economy/balance.js';
+import cmd9 from '../commands/economy/blackjack.js';
+import cmd10 from '../commands/economy/coinflip.js';
+import cmd11 from '../commands/economy/daily.js';
+import cmd12 from '../commands/economy/economy.js';
+import cmd13 from '../commands/economy/give.js';
+import cmd14 from '../commands/economy/leaderboard.js';
+import cmd15 from '../commands/economy/profile.js';
+import cmd16 from '../commands/economy/slots.js';
+import cmd17 from '../commands/leveling/levels.js';
+import cmd18 from '../commands/leveling/rank.js';
+import cmd19 from '../commands/moderation/ban.js';
+import cmd20 from '../commands/moderation/case.js';
+import cmd21 from '../commands/moderation/delwarn.js';
+import cmd22 from '../commands/moderation/kick.js';
+import cmd23 from '../commands/moderation/lock.js';
+import cmd24 from '../commands/moderation/modlog.js';
+import cmd25 from '../commands/moderation/purge.js';
+import cmd26 from '../commands/moderation/slowmode.js';
+import cmd27 from '../commands/moderation/timeout.js';
+import cmd28 from '../commands/moderation/unban.js';
+import cmd29 from '../commands/moderation/unlock.js';
+import cmd30 from '../commands/moderation/untimeout.js';
+import cmd31 from '../commands/moderation/warn.js';
+import cmd32 from '../commands/moderation/warnings.js';
+import cmd33 from '../commands/utility/avatar.js';
+import cmd34 from '../commands/utility/giveaway.js';
+import cmd35 from '../commands/utility/help.js';
+import cmd36 from '../commands/utility/ping.js';
+import cmd37 from '../commands/utility/say.js';
+import cmd38 from '../commands/utility/serverinfo.js';
+import cmd39 from '../commands/utility/stats.js';
+import cmd40 from '../commands/utility/stick.js';
+import cmd41 from '../commands/utility/uptime.js';
+import cmd42 from '../commands/utility/userinfo.js';
 import evt0 from '../events/error.js';
 import evt1 from '../events/guildCreate.js';
 import evt2 from '../events/interactionCreate.js';
@@ -84,7 +87,10 @@ export const commands = [
     cmd36,
     cmd37,
     cmd38,
-    cmd39
+    cmd39,
+    cmd40,
+    cmd41,
+    cmd42
 ];
 export const events = [
     evt0,

@@ -6,6 +6,8 @@ import { dropService } from '../services/drops/dropService.js';
 import { routeMessage } from '../services/ai/router.js';
 import { levelUpCard, dropCard } from '../ui/cards.js';
 import { logger } from '../core/logger.js';
+import { parsePrefix, runPrefixCommand } from '../core/prefix.js';
+import { repostSticky } from '../services/sticky/stickyService.js';
 const DROP_TTL_MS = 60_000;
 async function applyRoleRewards(member, cfg, level) {
     const rewards = roleRewardsFor(cfg.roleRewards, level);
@@ -79,8 +81,21 @@ export default {
         if (client.dedupe.seen(`msg:${message.id}`)) return;
         try {
             const config = await getConfig(message.guildId);
+            const parsed = parsePrefix(message.content, config.prefix);
+            if (parsed) {
+                const command = client.commands.get(parsed.name);
+                if (command) {
+                    await runPrefixCommand(message, {
+                        command,
+                        args: parsed.args,
+                        prefix: config.prefix
+                    });
+                    return;
+                }
+            }
             await handleLeveling(client, message, config);
             await handleDrop(message, config);
+            await repostSticky(message);
             await routeMessage(message, client.user.id, client.cooldowns);
         } catch (err) {
             logger.error({

@@ -46,6 +46,10 @@ const GuildConfigSchema = new Schema({
         ],
         default: []
     },
+    prefix: {
+        type: String,
+        default: DEFAULTS.prefix
+    },
     ai: {
         enabled: {
             type: Boolean,

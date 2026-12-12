@@ -45,10 +45,16 @@ describe('scope guard: slash commands only', () => {
     }
   });
 
-  it('does not parse message prefixes', () => {
+  it('parses message prefixes only through the per-guild config', () => {
+    const prefixFile = readFileSync(join(ROOT, 'src', 'core', 'prefix.ts'), 'utf8');
+    expect(prefixFile).toMatch(/export function parsePrefix/);
+    expect(prefixFile).toMatch(/getConfig/);
     for (const file of srcFiles) {
+      if (file.endsWith('prefix.ts')) continue;
       expect(readFileSync(file, 'utf8')).not.toMatch(/startsWith\(\s*(env\.)?PREFIX/i);
     }
+    const handler = readFileSync(join(ROOT, 'src', 'events', 'messageCreate.ts'), 'utf8');
+    expect(handler).toMatch(/parsePrefix\(message\.content, config\.prefix\)/);
   });
 
   it('uses no classic embeds anywhere', () => {

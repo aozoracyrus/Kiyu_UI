@@ -17,6 +17,7 @@ const GuildConfigSchema = new Schema(
     guildId: { type: String, required: true, unique: true, index: true },
     locale: { type: String, enum: ['vi', 'en'], default: DEFAULTS.locale },
     admins: { type: [String], default: [] },
+    prefix: { type: String, default: DEFAULTS.prefix },
     ai: {
       enabled: { type: Boolean, default: DEFAULTS.ai.enabled },
       channelId: { type: String, default: null },

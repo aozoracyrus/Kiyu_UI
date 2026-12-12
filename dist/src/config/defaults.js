@@ -1,6 +1,7 @@
 /** Central defaults. Copied into every new GuildConfig document. */ export const DEFAULTS = {
     locale: 'vi',
     admins: [],
+    prefix: 'k',
     ai: {
         enabled: true,
         channelId: null,

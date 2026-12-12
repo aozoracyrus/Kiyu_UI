@@ -9,6 +9,7 @@ function withDefaults(doc: Partial<GuildConfigShape> & { guildId: string }): Gui
     guildId: doc.guildId,
     locale: doc.locale ?? DEFAULTS.locale,
     admins: doc.admins ?? [],
+    prefix: doc.prefix || DEFAULTS.prefix,
     ai: { ...DEFAULTS.ai, ...(doc.ai ?? {}) },
     leveling: { ...DEFAULTS.leveling, ...(doc.leveling ?? {}) },
     economy: {

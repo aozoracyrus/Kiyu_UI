@@ -7,3 +7,4 @@ export { AiUsageDailyModel, type AiUsageDailyShape, type UsageScope } from './Ai
 export { PendingBetModel, type PendingBetShape } from './PendingBet.js';
 export { EmojiAssetModel, type EmojiAssetShape } from './EmojiAsset.js';
 export { GiveawayModel, type GiveawayShape, type GiveawayStatus } from './Giveaway.js';
+export { StickyModel, type StickyShape } from './Sticky.js';
