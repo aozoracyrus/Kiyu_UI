@@ -122,4 +122,4 @@ export const UNICODE_FALLBACK = {
     ...CARD_FALLBACK
 };
 export const BRAND = 'Kiyu UI';
-/** Bump whenever `scripts/emoji/render.ts` changes the artwork so boot can re-upload it. */ export const EMOJI_ART_VERSION = 2;
+/** Bump whenever `scripts/emoji/render.ts` changes the artwork so boot can re-upload it. */ export const EMOJI_ART_VERSION = 3;

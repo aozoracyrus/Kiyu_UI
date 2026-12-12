@@ -182,6 +182,9 @@ With `DEV_GUILD_ID` set, commands deploy to that guild instantly. Without it the
 
 ### 6. Emoji pipeline
 
+Every emoji is grown to touch its 128×128 canvas before upload (`scripts/emoji/fit.ts`), because
+Discord draws inline emoji at a fixed size: transparent padding is lost space.
+
 Artwork changes ship automatically: the bot compares `EMOJI_ART_VERSION` (`src/ui/theme.ts`) with
 the version stored per emoji and re-runs the sync script at boot when they differ. Set
 `EMOJI_AUTOSYNC=0` to disable that and refresh by hand.

@@ -9,6 +9,7 @@ import { EMOJI_ART_VERSION } from '../src/ui/theme.js';
 import { EMOJI_ASSETS } from './emoji/assets.js';
 import { emojiUploadPayload } from './emoji/payload.js';
 import { reuploadReason, type StoredEmoji } from './emoji/resync.js';
+import { fitToCanvas } from './emoji/fit.js';
 import { renderEmojiPng } from './emoji/render.js';
 
 const API = 'https://discord.com/api/v10';
@@ -131,7 +132,10 @@ async function main(): Promise<void> {
   const rendered: RenderedAsset[] = [];
   for (const spec of EMOJI_ASSETS) {
     const animated = spec.file?.endsWith('.gif') ?? false;
-    const image = spec.file ? await readFile(join(ASSETS_DIR, spec.file)) : renderEmojiPng(spec);
+    const raw = spec.file ? await readFile(join(ASSETS_DIR, spec.file)) : renderEmojiPng(spec);
+    // Frames of the animated spin emoji must keep their framing; everything else is
+    // grown to touch the canvas so Discord's fixed emoji size shows it as large as possible.
+    const image = animated ? raw : fitToCanvas(raw);
     const mime = animated ? 'image/gif' : 'image/png';
     await writeFile(join(OUT_DIR, `${spec.name}.${animated ? 'gif' : 'png'}`), image);
     rendered.push({
