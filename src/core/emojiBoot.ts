@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEmojiMap } from '../db/repositories/emojiRepo.js';
 import { setEmojiCache, type EmojiEntry } from '../ui/emoji.js';
+import { EmojiNames } from '../ui/theme.js';
 import { logger } from './logger.js';
 
 /**
@@ -14,8 +15,17 @@ export async function warmEmojiCache(): Promise<number> {
     const fromDb = await loadEmojiMap();
     if (Object.keys(fromDb).length > 0) {
       setEmojiCache(fromDb);
-      logger.info({ count: Object.keys(fromDb).length }, 'emoji cache loaded from db');
-      return Object.keys(fromDb).length;
+      const count = Object.keys(fromDb).length;
+      const missing = EmojiNames.filter((name) => !(name in fromDb));
+      if (missing.length > 0) {
+        logger.warn(
+          { count, missing: missing.slice(0, 10), missingCount: missing.length },
+          'emoji cache loaded from db but some emojis are not synced',
+        );
+      } else {
+        logger.info({ count }, 'emoji cache loaded from db');
+      }
+      return count;
     }
   } catch (err) {
     logger.warn({ err }, 'emoji db load failed');

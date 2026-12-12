@@ -3,10 +3,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { assertRuntimeEnv, env } from '../src/config/env.js';
 import { connectDb, disconnectDb } from '../src/db/connection.js';
-import { upsertEmoji } from '../src/db/repositories/emojiRepo.js';
+import { allEmojis, upsertEmoji } from '../src/db/repositories/emojiRepo.js';
 import { logger } from '../src/core/logger.js';
 import { EMOJI_ASSETS } from './emoji/assets.js';
 import { emojiUploadPayload } from './emoji/payload.js';
+import { reuploadReason, type StoredEmoji } from './emoji/resync.js';
 import { renderEmojiPng } from './emoji/render.js';
 
 const API = 'https://discord.com/api/v10';
@@ -123,11 +124,33 @@ async function main(): Promise<void> {
   try {
     const existing = await discord<{ items: AppEmoji[] }>(`/applications/${env.DISCORD_CLIENT_ID}/emojis`);
     const byName = new Map(existing.items.map((item) => [item.name, item]));
+    const stored = new Map<string, StoredEmoji>(
+      (await allEmojis()).map((asset) => [
+        asset.name,
+        { emojiId: asset.emojiId, sha256: asset.sha256, animated: asset.animated },
+      ]),
+    );
+    if (args.has('--check')) {
+      let drift = 0;
+      for (const asset of rendered) {
+        const inDiscord = byName.has(asset.name);
+        const reason = !inDiscord
+          ? 'missing'
+          : (reuploadReason(stored.get(asset.name), asset, false) ?? 'ok');
+        if (reason !== 'ok') drift += 1;
+        if (reason !== 'ok') console.log(`${asset.name}\t${reason}`);
+      }
+      console.log(`\n${rendered.length} assets, ${drift} out of sync`);
+      return;
+    }
+
     const emojis: Record<string, GeneratedEntry> = {};
 
     for (const asset of rendered) {
       let id = byName.get(asset.name)?.id;
-      if (id && shouldForce(asset.name)) {
+      const reason = reuploadReason(stored.get(asset.name), asset, shouldForce(asset.name));
+      if (id && reason) {
+        logger.info({ name: asset.name, reason }, 're-uploading application emoji');
         await discord(`/applications/${env.DISCORD_CLIENT_ID}/emojis/${id}`, { method: 'DELETE' });
         id = undefined;
       }

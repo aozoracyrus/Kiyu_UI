@@ -183,7 +183,9 @@ npm run slots:assets               # writes assets/slots/spin.gif
 ```
 
 ```bash
-npm run emojis:sync -- --dry-run   # render PNGs + manifest, no upload
+node dist/bundle/sync-emojis.mjs --check   # list emojis that drift from assets/
+node dist/bundle/sync-emojis.mjs           # upload missing ones and re-upload changed art
+npm run emojis:sync -- --dry-run           # render PNGs + manifest, no upload
 npm run emojis:list                # print the manifest (and registered app emojis if a token is set)
 npm run emojis:sync                # upload missing emojis, persist IDs, write generated.json
 npm run emojis:sync -- --force     # delete + re-upload every emoji
