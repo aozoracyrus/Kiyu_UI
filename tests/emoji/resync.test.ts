@@ -24,3 +24,14 @@ describe('emoji resync', () => {
     expect(reuploadReason(undefined, { sha256: 'aaa', animated: false }, false)).toBeNull();
   });
 });
+
+describe('slot spin animation', () => {
+  it('ships a 128px gif that Discord will accept', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const gif = await readFile(new URL('../../assets/slots/spin.gif', import.meta.url));
+    expect(gif.subarray(0, 3).toString()).toBe('GIF');
+    expect(gif.readUInt16LE(6)).toBe(128);
+    expect(gif.readUInt16LE(8)).toBe(128);
+    expect(gif.length).toBeLessThan(256 * 1024);
+  });
+});

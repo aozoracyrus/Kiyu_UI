@@ -29,5 +29,8 @@ Files map to application emojis:
 | `2728.png` | sparkles |
 | `1f451.png` | crown |
 
+`svg/` holds the vector originals of the slot symbols, rasterised at 128 px by
+`scripts/slots/build-spin-gif.ts` to build the animated `spin` emoji.
+
 All other emoji artwork in this repository is generated procedurally by
 `scripts/emoji/render.ts` and is original to this project.

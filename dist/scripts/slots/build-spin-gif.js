@@ -1,22 +1,48 @@
-import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
+import { EMOJI_ASSETS } from '../emoji/assets.js';
 import { SLOT_SYMBOLS } from '../../src/services/gambling/slots/constants.js';
-const require = createRequire(import.meta.url);
-const gifenc = require('gifenc');
-const SIZE = 72;
-const FRAMES = 12;
-const ROWS_PER_FRAME = 48;
-const DELAY_MS = 70;
-const SYMBOLS_DIR = join(process.cwd(), 'assets', 'emojis', 'generated');
+const SIZE = 128;
+const FRAMES = 16;
+const ROWS_PER_FRAME = SIZE / 2;
+const DELAY_MS = 55;
+const PALETTE_COLORS = 256;
+const SVG_DIR = join(process.cwd(), 'assets', 'emojis', 'vendor', 'twemoji', 'svg');
 const OUT_DIR = join(process.cwd(), 'assets', 'slots');
-function readSymbol(name, data) {
-    const png = PNG.sync.read(data);
-    if (png.width !== SIZE || png.height !== SIZE) {
-        throw new Error(`${name}.png is ${png.width}x${png.height}, expected ${SIZE}x${SIZE}`);
+const require = createRequire(import.meta.url);
+const { Resvg } = require('@resvg/resvg-js');
+const gifenc = require('gifenc');
+const CODEPOINTS = new Map(EMOJI_ASSETS.filter((asset)=>asset.file?.includes('/twemoji/')).map((asset)=>[
+        asset.name,
+        asset.file.split('/').pop().replace(/\.png$/, '')
+    ]));
+/** Rasterise the Twemoji SVG so the reel is vector-sharp instead of an upscaled 72px PNG. */ async function loadSymbol(name) {
+    const emoji = CODEPOINTS.get(name);
+    if (!emoji) throw new Error(`no twemoji codepoint for slot symbol ${name}`);
+    const svg = await readFile(join(SVG_DIR, `${emoji}.svg`), 'utf8');
+    const png = new Resvg(svg, {
+        fitTo: {
+            mode: 'width',
+            value: SIZE
+        }
+    }).render().asPng();
+    const parsed = PNG.sync.read(png);
+    return toSquare(parsed.data, parsed.width, parsed.height);
+}
+/** Some Twemoji SVGs are wider than tall; centre them on a transparent square canvas. */ function toSquare(data, width, height) {
+    if (width === SIZE && height === SIZE) return data;
+    if (width > SIZE || height > SIZE) throw new Error(`rasterised ${width}x${height} exceeds ${SIZE}`);
+    const out = Buffer.alloc(SIZE * SIZE * 4);
+    const x = Math.floor((SIZE - width) / 2);
+    const y = Math.floor((SIZE - height) / 2);
+    for(let row = 0; row < height; row++){
+        const src = row * width * 4;
+        const dst = ((y + row) * SIZE + x) * 4;
+        data.copy(out, dst, src, src + width * 4);
     }
-    return png.data;
+    return out;
 }
 /** One vertical strip of every slot symbol; a window scrolling over it reads as a spinning reel. */ function buildFrames(strip) {
     const rowBytes = SIZE * 4;
@@ -36,13 +62,13 @@ function readSymbol(name, data) {
 async function main() {
     const strip = Buffer.alloc(SIZE * SIZE * 4 * SLOT_SYMBOLS.length);
     for (const [index, symbol] of SLOT_SYMBOLS.entries()){
-        const data = await readFile(join(SYMBOLS_DIR, `${symbol.emoji}.png`));
-        readSymbol(symbol.emoji, data).copy(strip, index * SIZE * SIZE * 4);
+        const data = await loadSymbol(symbol.emoji);
+        data.copy(strip, index * SIZE * SIZE * 4);
     }
     const frames = buildFrames(strip);
     const combined = new Uint8Array(SIZE * SIZE * 4 * frames.length);
     frames.forEach((frame, index)=>combined.set(frame, index * frame.length));
-    const palette = gifenc.quantize(combined, 128, {
+    const palette = gifenc.quantize(combined, PALETTE_COLORS, {
         format: 'rgba4444',
         oneBitAlpha: true
     });
@@ -62,6 +88,9 @@ async function main() {
         recursive: true
     });
     const bytes = Buffer.from(gif.bytes());
+    if (bytes.length > 256 * 1024) {
+        throw new Error(`spin.gif is ${bytes.length} bytes, Discord rejects anything above 256 KB`);
+    }
     await writeFile(join(OUT_DIR, 'spin.gif'), bytes);
     console.log(`wrote assets/slots/spin.gif (${SIZE}x${SIZE}, ${frames.length} frames, ${bytes.length} bytes)`);
 }

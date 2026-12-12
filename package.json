@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "main": "index.js",
-  "description": "Kiyu UI \u2014 a Discord bot: leveling + moderation + gambling-only kcoin economy + Gemini AI.",
+  "description": "Kiyu UI — a Discord bot: leveling + moderation + gambling-only kcoin economy + Gemini AI.",
   "engines": {
     "node": ">=20"
   },
@@ -34,6 +34,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
+    "@resvg/resvg-js": "^2.6.2",
     "@swc/cli": "^0.8.2",
     "@swc/core": "^1.16.30",
     "@types/node": "^22.10.6",
