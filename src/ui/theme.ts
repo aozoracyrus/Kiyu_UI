@@ -65,6 +65,7 @@ const BASE_EMOJI_NAMES = [
   'coin_heads',
   'coin_tails',
   'cards',
+  'spin',
 ] as const;
 
 export type BaseEmojiName = (typeof BASE_EMOJI_NAMES)[number];
@@ -123,6 +124,7 @@ const BASE_FALLBACK: Record<BaseEmojiName, string> = {
   coin_heads: '\u{1FA99}',
   coin_tails: '\u{1F7E1}',
   cards: '\u{1F0CF}',
+  spin: '\u{1F300}',
 };
 
 const CARD_FALLBACK = Object.fromEntries(

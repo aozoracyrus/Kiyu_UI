@@ -154,7 +154,12 @@ const SLOT_WIDTH = 21;
  * message content, so the frame is sent as text instead of a Components V2 card.
  */
 export function slotMachine(reels: readonly SlotSymbolId[], suffix = ''): string {
-  const cells = reels.map((id) => emo(SYMBOL_BY_ID[id].emoji));
+  return slotFrame(reels, suffix);
+}
+
+/** `null` cells render the animated spin emoji, so stopped reels land one by one. */
+export function slotFrame(reels: readonly (SlotSymbolId | null)[], suffix = ''): string {
+  const cells = reels.map((id) => (id === null ? emo('spin') : emo(SYMBOL_BY_ID[id].emoji)));
   const border = '─'.repeat(SLOT_WIDTH);
   const empty = `│${' '.repeat(SLOT_WIDTH)}│`;
   return [

@@ -1,46 +1,17 @@
-import { SLOT_SYMBOLS, type SlotSymbolId } from './constants.js';
+import type { SlotSymbolId } from './constants.js';
 
-/** Symbols advance per frame so the reel reads as motion, not a random reshuffle. */
-const STEP = 3;
+/** A reel cell: a stopped symbol, or `null` while that reel is still spinning. */
+export type SlotCell = SlotSymbolId | null;
 
-export interface SpinFrameOptions {
-  frames?: number;
-  rng?: () => number;
-}
+/** OwO stops the reels 1 → 3 → 2, so the middle reel lands last. */
+export const STOP_ORDER = [0, 2, 1] as const;
 
-function same(a: readonly SlotSymbolId[], b: readonly SlotSymbolId[]): boolean {
-  return a.length === b.length && a.every((id, i) => id === b[i]);
-}
-
-function advance(frame: SlotSymbolId[], steps: number): SlotSymbolId[] {
-  return frame.map((id, reel) => {
-    const index = SLOT_SYMBOLS.findIndex((symbol) => symbol.id === id);
-    return SLOT_SYMBOLS[(index + steps + reel) % SLOT_SYMBOLS.length]!.id;
-  });
-}
-
-/** Cosmetic reel frames; the real outcome is already fixed by playSlots. */
-export function spinFrames(
-  result: readonly SlotSymbolId[],
-  options: SpinFrameOptions = {},
-): SlotSymbolId[][] {
-  const rng = options.rng ?? Math.random;
-  const count = Math.max(1, options.frames ?? 3);
-  const total = SLOT_SYMBOLS.length;
-  const offsets = result.map(() => Math.floor(rng() * total));
-  const frames: SlotSymbolId[][] = [];
-
-  for (let f = 0; f < count; f++) {
-    let frame = offsets.map(
-      (offset, reel) => SLOT_SYMBOLS[(offset + f * STEP + reel) % total]!.id,
-    );
-    for (let attempt = 0; attempt < total; attempt++) {
-      const previous = frames.at(-1);
-      if (!same(frame, result) && !(previous && same(frame, previous))) break;
-      frame = advance(frame, 1);
-    }
-    frames.push(frame);
+/** Cosmetic frames; the outcome is already fixed by `playSlots`. */
+export function stopFrames(result: readonly SlotSymbolId[]): SlotCell[][] {
+  const frames: SlotCell[][] = [[null, null, null]];
+  for (let step = 1; step < STOP_ORDER.length; step++) {
+    const stopped = new Set(STOP_ORDER.slice(0, step));
+    frames.push(result.map((id, reel) => (stopped.has(reel as 0 | 1 | 2) ? id : null)));
   }
-
   return frames;
 }

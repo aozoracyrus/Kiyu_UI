@@ -21,7 +21,8 @@
     "deploy:commands": "node dist/bundle/deploy-commands.mjs",
     "emojis:sync": "node dist/bundle/sync-emojis.mjs",
     "emojis:list": "node dist/bundle/sync-emojis.mjs --list",
-    "coin:assets": "tsx scripts/coinflip/build-coin-assets.ts"
+    "coin:assets": "tsx scripts/coinflip/build-coin-assets.ts",
+    "slots:assets": "tsx scripts/slots/build-spin-gif.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",

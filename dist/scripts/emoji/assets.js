@@ -144,6 +144,19 @@ const ENTRIES = [
         ]
     },
     {
+        name: 'spin',
+        shape: 'slot',
+        palette: 'slate',
+        unicode: '🌀',
+        keywords: [
+            'spin',
+            'reel',
+            'slot',
+            'animated'
+        ],
+        file: 'slots/spin.gif'
+    },
+    {
         name: 'cherry',
         shape: 'cherry',
         palette: 'red',

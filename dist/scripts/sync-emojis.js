@@ -57,12 +57,16 @@ async function main() {
     });
     const rendered = [];
     for (const spec of EMOJI_ASSETS){
-        const png = spec.file ? await readFile(join(ASSETS_DIR, spec.file)) : renderEmojiPng(spec);
-        await writeFile(join(OUT_DIR, `${spec.name}.png`), png);
+        const animated = spec.file?.endsWith('.gif') ?? false;
+        const image = spec.file ? await readFile(join(ASSETS_DIR, spec.file)) : renderEmojiPng(spec);
+        const mime = animated ? 'image/gif' : 'image/png';
+        await writeFile(join(OUT_DIR, `${spec.name}.${animated ? 'gif' : 'png'}`), image);
         rendered.push({
             name: spec.name,
-            png,
-            sha256: createHash('sha256').update(png).digest('hex')
+            image,
+            mime,
+            animated,
+            sha256: createHash('sha256').update(image).digest('hex')
         });
     }
     await writeFile(MANIFEST, `${JSON.stringify({
@@ -112,7 +116,7 @@ async function main() {
             if (!id) {
                 const created = await discord(`/applications/${env.DISCORD_CLIENT_ID}/emojis`, {
                     method: 'POST',
-                    ...emojiUploadPayload(asset.name, asset.png)
+                    ...emojiUploadPayload(asset.name, asset.image, asset.mime)
                 });
                 id = created.id;
                 logger.info({
@@ -122,14 +126,14 @@ async function main() {
             }
             emojis[asset.name] = {
                 id,
-                animated: false,
+                animated: asset.animated,
                 sha256: asset.sha256,
                 source: 'generated'
             };
             await upsertEmoji({
                 name: asset.name,
                 emojiId: id,
-                animated: false,
+                animated: asset.animated,
                 source: 'generated',
                 sha256: asset.sha256,
                 uploadedAt: new Date()

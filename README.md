@@ -176,6 +176,12 @@ With `DEV_GUILD_ID` set, commands deploy to that guild instantly. Without it the
 
 ### 6. Emoji pipeline
 
+The slot reel animation uses an animated `spin` emoji (72×72, 12 frames) built from the symbol PNGs:
+
+```bash
+npm run slots:assets               # writes assets/slots/spin.gif
+```
+
 ```bash
 npm run emojis:sync -- --dry-run   # render PNGs + manifest, no upload
 npm run emojis:list                # print the manifest (and registered app emojis if a token is set)

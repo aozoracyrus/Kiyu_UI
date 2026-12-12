@@ -69,11 +69,20 @@ async function main(): Promise<void> {
     force && (forceNames.length === 0 || forceNames.includes(name));
 
   await mkdir(OUT_DIR, { recursive: true });
-  const rendered: { name: string; png: Buffer; sha256: string }[] = [];
+  const rendered: { name: string; image: Buffer; mime: string; animated: boolean; sha256: string }[] =
+    [];
   for (const spec of EMOJI_ASSETS) {
-    const png = spec.file ? await readFile(join(ASSETS_DIR, spec.file)) : renderEmojiPng(spec);
-    await writeFile(join(OUT_DIR, `${spec.name}.png`), png);
-    rendered.push({ name: spec.name, png, sha256: createHash('sha256').update(png).digest('hex') });
+    const animated = spec.file?.endsWith('.gif') ?? false;
+    const image = spec.file ? await readFile(join(ASSETS_DIR, spec.file)) : renderEmojiPng(spec);
+    const mime = animated ? 'image/gif' : 'image/png';
+    await writeFile(join(OUT_DIR, `${spec.name}.${animated ? 'gif' : 'png'}`), image);
+    rendered.push({
+      name: spec.name,
+      image,
+      mime,
+      animated,
+      sha256: createHash('sha256').update(image).digest('hex'),
+    });
   }
 
   await writeFile(
@@ -125,16 +134,21 @@ async function main(): Promise<void> {
       if (!id) {
         const created = await discord<AppEmoji>(`/applications/${env.DISCORD_CLIENT_ID}/emojis`, {
           method: 'POST',
-          ...emojiUploadPayload(asset.name, asset.png),
+          ...emojiUploadPayload(asset.name, asset.image, asset.mime),
         });
         id = created.id;
         logger.info({ name: asset.name, id }, 'emoji uploaded');
       }
-      emojis[asset.name] = { id, animated: false, sha256: asset.sha256, source: 'generated' };
+      emojis[asset.name] = {
+        id,
+        animated: asset.animated,
+        sha256: asset.sha256,
+        source: 'generated',
+      };
       await upsertEmoji({
         name: asset.name,
         emojiId: id,
-        animated: false,
+        animated: asset.animated,
         source: 'generated',
         sha256: asset.sha256,
         uploadedAt: new Date(),

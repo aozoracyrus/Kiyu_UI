@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blackjackMessage, slotMachine, slotsCard, slotsSpinCard } from '../../src/ui/cards.js';
+import { blackjackMessage, slotFrame, slotMachine, slotsCard, slotsSpinCard } from '../../src/ui/cards.js';
 
 const reels = ['cherry', 'cherry', 'cherry'] as const;
 
@@ -15,6 +15,13 @@ describe('slot machine frame', () => {
   it('puts the sentence on the reel line', () => {
     const lines = slotMachine(reels, 'cược 1 và thắng 3').split('\n');
     expect(lines[2]).toContain('cược 1 và thắng 3');
+  });
+
+  it('renders a spinning reel as the spin emoji and stopped reels as symbols', () => {
+    const lines = slotFrame(['cherry', null, 'gem']).split('\n');
+    expect(lines[2]).toContain('🍒');
+    expect(lines[2]).toContain('💎');
+    expect(lines[2]?.split('│').length).toBe(5);
   });
 
   it('sends the result as plain content, not a card', () => {

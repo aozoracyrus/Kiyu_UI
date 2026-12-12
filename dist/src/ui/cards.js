@@ -93,7 +93,10 @@ const SLOT_WIDTH = 21;
  * OwO-style monospace machine. Custom emojis render at full message size only in plain
  * message content, so the frame is sent as text instead of a Components V2 card.
  */ export function slotMachine(reels, suffix = '') {
-    const cells = reels.map((id)=>emo(SYMBOL_BY_ID[id].emoji));
+    return slotFrame(reels, suffix);
+}
+/** `null` cells render the animated spin emoji, so stopped reels land one by one. */ export function slotFrame(reels, suffix = '') {
+    const cells = reels.map((id)=>id === null ? emo('spin') : emo(SYMBOL_BY_ID[id].emoji));
     const border = '─'.repeat(SLOT_WIDTH);
     const empty = `│${' '.repeat(SLOT_WIDTH)}│`;
     return [

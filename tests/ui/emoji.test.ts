@@ -5,6 +5,7 @@ import { renderEmojiPng, shapeArt } from '../../scripts/emoji/render.js';
 import { EmojiNames } from '../../src/ui/theme.js';
 
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+const GIF_SIGNATURES = [Buffer.from('GIF87a'), Buffer.from('GIF89a')];
 
 describe('emoji asset manifest', () => {
   it('covers every EmojiName used by the bot', () => {
@@ -17,8 +18,11 @@ describe('emoji asset manifest', () => {
     const fileBacked = EMOJI_ASSETS.filter((asset) => asset.file);
     expect(fileBacked.length).toBeGreaterThanOrEqual(19);
     for (const asset of fileBacked) {
-      const png = await readFile(new URL(asset.file!, assets));
-      expect(png.subarray(0, 8).equals(PNG_SIGNATURE), asset.name).toBe(true);
+      const file = await readFile(new URL(asset.file!, assets));
+      const valid = asset.file!.endsWith('.gif')
+        ? GIF_SIGNATURES.some((signature) => file.subarray(0, 6).equals(signature))
+        : file.subarray(0, 8).equals(PNG_SIGNATURE);
+      expect(valid, asset.name).toBe(true);
     }
   });
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T01:35:42.271Z",
+  "generatedAt": "2026-12-12T03:25:58.936Z",
   "note": "Slot symbols and giveaway icons use vendored Twemoji artwork (CC-BY 4.0, see vendor/twemoji/CREDIT.md); coin faces are built from assets/coin/avatar.png; all other artwork is generated procedurally by scripts/emoji/render.ts.",
   "emojis": [
     {
@@ -48,6 +48,19 @@
         "spin"
       ],
       "source": "procedural",
+      "shape": "slot"
+    },
+    {
+      "name": "spin",
+      "unicode": "🌀",
+      "codepoint": "1f300",
+      "keywords": [
+        "spin",
+        "reel",
+        "slot",
+        "animated"
+      ],
+      "source": "twemoji",
       "shape": "slot"
     },
     {

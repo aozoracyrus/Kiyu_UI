@@ -4,9 +4,13 @@ export interface EmojiUploadPayload {
 }
 
 /** Discord's application-emoji endpoint only accepts JSON with a base64 data URI. */
-export function emojiUploadPayload(name: string, png: Buffer): EmojiUploadPayload {
+export function emojiUploadPayload(
+  name: string,
+  image: Buffer,
+  mime = 'image/png',
+): EmojiUploadPayload {
   return {
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, image: `data:image/png;base64,${png.toString('base64')}` }),
+    body: JSON.stringify({ name, image: `data:${mime};base64,${image.toString('base64')}` }),
   };
 }
